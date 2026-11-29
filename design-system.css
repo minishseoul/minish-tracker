@@ -161,12 +161,26 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
 .well-meal-choice { display:flex; justify-content:center; align-items:center; gap:5px; min-width:0; min-height:39px; border:1px solid #eee3da; border-radius:10px; background:#fcfaf7; color:#80695a; font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; }
 .well-meal-choice span { font-size:16px; line-height:1; }
 .well-meal-choice.selected { color:#854929; background:#fae9da; border-color:#dcaa8d; font-weight:700; }
+.photo-editor { width:min(620px,calc(100vw - 32px)); box-sizing:border-box; gap:18px; padding:24px; }
+.photo-editor-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.photo-editor-heading h2 { margin:0; color:#263852; font-size:20px; }
+.photo-editor-heading p { margin:6px 0 0; color:#788ba4; font-size:12px; }
+.photo-editor-heading button { flex:none; }
+.photo-editor-preview { width:100%; overflow:hidden; border-radius:12px; background:#eaf2fc; }
+.photo-editor-preview img { display:block; width:100%; height:100%; object-fit:cover; transform-origin:center; }
+.photo-editor-control { display:grid; grid-template-columns:78px minmax(0,1fr) 48px; align-items:center; gap:12px; color:#586e8c; font-size:12px; font-weight:650; }
+.photo-editor-control input { width:100%; accent-color:#4f80db; cursor:pointer; }
+.photo-editor-control output { text-align:right; font-variant-numeric:tabular-nums; }
+.well-meals { display:flex; flex-direction:column; gap:10px; }
+.well-meal,.well-meal:first-child { display:flex; flex-direction:column; gap:10px; padding:15px; border:1px solid #efe4d9; border-radius:14px; background:#fffcf9; }
+.well-meal strong { display:flex; flex-direction:row; align-items:center; gap:7px; padding:0; }
+.well-meal-body { width:100%; }
 @media(max-width:760px) {
   .tracker-view .photo-frame { width:100%; height:105px; grid-row:auto; }
   .tracker-view .photo-placeholder svg { width:22px; height:22px; }
   .tracker-view .photo-placeholder span { font-size:11px; letter-spacing:0; }
-  .well-meal { grid-template-columns:46px minmax(0,1fr); gap:8px; }
-  .well-meal strong { flex-direction:column; gap:4px; padding-top:5px; }
+  .well-meal,.well-meal:first-child { padding:13px; }
+  .well-meal strong { flex-direction:row; gap:7px; padding:0; }
   .well-meal-choice { gap:3px; font-size:11px; }
   .well-meal-choice span { font-size:14px; }
 }
@@ -194,7 +208,7 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
 .well-check .well-check-label { font-size:13px; line-height:1.3; }
 .well-check .well-check-state { position:absolute; right:9px; top:8px; display:grid; place-items:center; width:19px; height:19px; color:#b7a69a; font-size:15px; line-height:1; }
 .well-check.checked .well-check-state { border-radius:50%; background:#b96f4b; color:#fff; font-size:12px; }
-.well-meal strong { display:flex; align-items:center; flex-direction:column; gap:3px; color:#755a4a; }
+.well-meal strong { display:flex; align-items:center; flex-direction:row; gap:7px; color:#755a4a; }
 .well-meal-icon { font-size:15px; line-height:1; }
 .well-tip-card { padding:12px 15px; border-radius:14px; background:#f7eee4; border:1px solid #f0e2d5; }
 .well-tip-card::before { content:'✳'; display:grid; place-items:center; width:30px; height:30px; flex:none; border-radius:10px; background:#f0ddc9; color:#a8663f; font-size:17px; }

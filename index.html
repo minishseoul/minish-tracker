@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="goals.css?v=16">
   <link rel="stylesheet" href="wellness.css?v=16">
   <link rel="stylesheet" href="integration.css?v=16">
-  <link rel="stylesheet" href="design-system.css?v=20">
+  <link rel="stylesheet" href="design-system.css?v=21">
 </head>
 <body spellcheck="false" class="web-locked">
 
@@ -352,6 +352,15 @@
   </div></div>
 
   <!-- Context Menu -->
+  <div class="modal-overlay" id="photoEditorOverlay">
+    <div class="modal photo-editor" role="dialog" aria-modal="true" aria-labelledby="photoEditorTitle">
+      <div class="photo-editor-heading"><div><h2 id="photoEditorTitle">사진 조정</h2><p>체커보드에 보일 위치를 맞춰주세요.</p></div><button type="button" id="photoEditorChange" class="today-btn">사진 변경</button></div>
+      <div class="photo-editor-preview" id="photoEditorPreview"><img id="photoEditorImage" alt="체커보드 사진 미리보기"></div>
+      <label class="photo-editor-control"><span>위아래 위치</span><input id="photoPositionY" type="range" min="0" max="100" step="1"><output id="photoPositionValue"></output></label>
+      <label class="photo-editor-control"><span>확대</span><input id="photoZoom" type="range" min="100" max="250" step="1"><output id="photoZoomValue"></output></label>
+      <div class="modal-actions"><button type="button" class="modal-btn cancel" id="photoEditorCancel">취소</button><button type="button" class="modal-btn confirm" id="photoEditorSave">적용</button></div>
+    </div>
+  </div>
   <div class="context-menu" id="contextMenu">
     <button class="ctx-item" data-status="1">
       <span class="ctx-dot s1"></span><span>달성</span>
@@ -509,7 +518,7 @@
   <script src="goals.js?v=20"></script>
   <script src="wellness-tips.js?v=18"></script>
   <script src="wellness.js?v=20"></script>
-  <script src="renderer.js?v=20"></script>
+  <script src="renderer.js?v=21"></script>
   <script src="health.js?v=15"></script>
   <script src="finance.js?v=20"></script>
   <script src="dictionary-search.js?v=15"></script>

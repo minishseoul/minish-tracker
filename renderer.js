@@ -723,11 +723,23 @@ function applyAmbientColor(imgEl) {
 
 // ─── Photo ─────────────────────────────────────────────────────
 
+let photoDraft = null
+function normalizedPhotoView(view) {
+  const clamp=(number,min,max,fallback)=>Number.isFinite(Number(number))?Math.max(min,Math.min(max,Number(number))):fallback
+  return {positionY:clamp(view?.positionY,0,100,48),zoom:clamp(view?.zoom,1,2.5,1)}
+}
+function applyPhotoView(img,view) {
+  const value=normalizedPhotoView(view)
+  img.style.objectPosition=`center ${value.positionY}%`
+  img.style.transformOrigin=`center ${value.positionY}%`
+  img.style.transform=`scale(${value.zoom})`
+}
 function renderPhoto() {
   const img = document.getElementById('photoImg')
   const ph  = document.getElementById('photoPlaceholder')
   if (data.photo) {
     img.src = data.photo
+    applyPhotoView(img,data.photoView)
     img.style.display = 'block'
     ph.style.display  = 'none'
     img.onload = () => applyAmbientColor(img)
@@ -755,12 +767,35 @@ async function resizeImage(base64, maxDim = 1200) {
   })
 }
 
-async function onPhotoClick() {
+async function choosePhoto() {
   const raw = await window.minishStorage.openImage()
-  if (!raw) return
-  data.photo = await resizeImage(raw)
-  renderPhoto()
-  save()
+  if (!raw) return null
+  return resizeImage(raw)
+}
+function updatePhotoPreview() {
+  if(!photoDraft)return
+  const preview=document.getElementById('photoEditorImage')
+  preview.src=photoDraft.photo
+  applyPhotoView(preview,photoDraft.view)
+  document.getElementById('photoPositionValue').textContent=`${photoDraft.view.positionY}%`
+  document.getElementById('photoZoomValue').textContent=`${Math.round(photoDraft.view.zoom*100)}%`
+}
+function closePhotoEditor() {
+  document.getElementById('photoEditorOverlay').classList.remove('visible')
+  photoDraft=null
+  document.getElementById('photoFrame').focus()
+}
+async function onPhotoClick() {
+  const photo=data.photo||await choosePhoto()
+  if(!photo)return
+  photoDraft={photo,view:normalizedPhotoView(data.photo?data.photoView:null)}
+  const frame=document.getElementById('photoFrame').getBoundingClientRect()
+  document.getElementById('photoEditorPreview').style.aspectRatio=`${Math.max(1,frame.width)} / ${Math.max(1,frame.height)}`
+  document.getElementById('photoPositionY').value=photoDraft.view.positionY
+  document.getElementById('photoZoom').value=Math.round(photoDraft.view.zoom*100)
+  updatePhotoPreview()
+  document.getElementById('photoEditorOverlay').classList.add('visible')
+  document.getElementById('photoPositionY').focus()
 }
 
 // ─── OKR ────────────────────────────────────────────────────────
@@ -1473,6 +1508,25 @@ function wire() {
   })
   document.getElementById('photoFrame').addEventListener('click', onPhotoClick)
   document.getElementById('photoFrame').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onPhotoClick()}})
+  document.getElementById('photoPositionY').addEventListener('input',event=>{if(photoDraft){photoDraft.view.positionY=Number(event.target.value);updatePhotoPreview()}})
+  document.getElementById('photoZoom').addEventListener('input',event=>{if(photoDraft){photoDraft.view.zoom=Number(event.target.value)/100;updatePhotoPreview()}})
+  document.getElementById('photoEditorCancel').addEventListener('click',closePhotoEditor)
+  document.getElementById('photoEditorSave').addEventListener('click',()=>{
+    if(!photoDraft)return
+    data.photo=photoDraft.photo
+    data.photoView={...photoDraft.view}
+    closePhotoEditor();renderPhoto();save()
+  })
+  document.getElementById('photoEditorChange').addEventListener('click',async()=>{
+    const photo=await choosePhoto()
+    if(!photo||!photoDraft)return
+    photoDraft.photo=photo;photoDraft.view=normalizedPhotoView(null)
+    document.getElementById('photoPositionY').value=photoDraft.view.positionY
+    document.getElementById('photoZoom').value=photoDraft.view.zoom*100
+    updatePhotoPreview()
+  })
+  document.getElementById('photoEditorOverlay').addEventListener('click',event=>{if(event.target===event.currentTarget)closePhotoEditor()})
+  document.getElementById('photoEditorOverlay').addEventListener('keydown',event=>{if(event.key==='Escape'){event.stopPropagation();closePhotoEditor()}})
 
   document.querySelectorAll('.view-tab').forEach(btn => {
     btn.addEventListener('click', () => {
