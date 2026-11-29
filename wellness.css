@@ -1,0 +1,24 @@
+.well-shell { --well-ink:#4a3329; --well-accent:#a94e29; color:var(--well-ink); background:linear-gradient(145deg,#fffaf2,#faeee0); border-radius:24px; padding:clamp(16px,3vw,32px); }
+.well-header,.well-section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.well-header h2 { font-size:clamp(23px,4vw,32px); margin:5px 0 0; color:#563426; }
+.well-kicker { font-size:10px; font-weight:800; letter-spacing:.12em; color:#98512f; }
+.well-nav { display:flex; align-items:center; gap:6px; }
+.well-nav button,.well-type button { color:#74432d; border:1px solid #e7c7b0; background:#fffaf5; border-radius:12px; min-height:38px; padding:0 13px; cursor:pointer; font:inherit; }
+.well-tip { margin:20px 0; background:#f5dfca; border-left:4px solid #c76e3b; padding:16px 18px; line-height:1.65; border-radius:4px 14px 14px 4px; font-size:14px; }
+.well-card { background:rgba(255,255,255,.83); border:1px solid #f0ddcb; border-radius:20px; padding:clamp(16px,3vw,24px); margin-top:14px; box-shadow:0 8px 28px rgba(114,67,35,.05); }
+.well-card h3 { color:#513529; margin:6px 0 16px; font-size:18px; }
+.well-progress { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
+.well-progress h3 { margin-bottom:4px; }.well-progress p { margin:0; color:#876b5c; font-size:13px; }
+.well-dots { display:flex; flex-wrap:wrap; gap:7px; }
+.well-dot { display:grid; place-items:center; border-radius:50%; width:36px; height:36px; color:#8b7262; background:#f5eee8; font-size:12px; font-weight:700; }
+.well-dot.done { color:white; background:#bd673d; }
+.well-checks { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.well-check { cursor:pointer; font:inherit; background:#faf6f1; border:1px solid #eaded3; color:#5d473b; border-radius:14px; min-height:74px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; }
+.well-check span { font-size:20px; line-height:1; }.well-check.checked { color:#8d3e1e; border-color:#d58760; background:#fff1e5; }.well-check.checked span { color:#b4562b; }
+.well-type { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:16px; }.well-type span { font-size:13px; font-weight:700; margin-right:3px; }.well-type button.selected { background:#a84e28; color:white; border-color:#a84e28; }
+.well-meals { display:grid; gap:10px; }.well-meal { display:grid; grid-template-columns:40px minmax(0,1fr) 110px 92px; gap:8px; align-items:center; }.well-meal strong { font-size:13px; }
+.well-meal input,.well-meal select,.well-textarea { min-width:0; width:100%; box-sizing:border-box; border:1px solid #e9d5c5; color:#4a3329; background:#fffdfb; border-radius:10px; font:inherit; font-size:16px; padding:10px 12px; }
+.well-meal select { padding-left:8px; }.well-textarea { resize:vertical; line-height:1.6; margin:8px 0 6px; }.well-label { display:block; font-weight:700; }.well-muted { color:#806b60; font-size:12px; }
+.well-meal .well-preset { grid-column:2 / -1; }
+.well-journal-entry { display:flex; flex-direction:column; gap:6px; width:100%; text-align:left; border:0; border-top:1px solid #f0e3d7; padding:14px 0; color:#513529; background:transparent; cursor:pointer; font:inherit; }.well-journal-entry strong { font-size:12px; color:#a35430; }.well-journal-entry span { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:pre-wrap; line-height:1.5; }
+@media(max-width:480px) { .well-shell { border-radius:16px; padding:14px; }.well-card { padding:16px; }.well-check { min-height:66px; font-size:13px; }.well-dot { width:30px; height:30px; }.well-meal { grid-template-columns:32px minmax(0,1fr) minmax(0,1fr); gap:5px; }.well-meal input { grid-column:span 2; }.well-meal select:first-of-type { grid-column:2; }.well-meal input,.well-meal select { padding:9px 6px; } }

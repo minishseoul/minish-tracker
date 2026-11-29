@@ -10,6 +10,7 @@
   let editId=null,editEventId=null,newEntryId=null,selectedType=null,deleteId=null,showTrash=false,showAll=false,pendingEvent=null
   let currentStatus='가계부 저장소 확인 중…'
   let chartWeeks=[],selectedSpendingWeek=null
+  let searchText=''
   function status(message,error=false){currentStatus=message;$('financeStatus').textContent=message;$('financeStatus').classList.toggle('error',error)}
   function dashboardSnapshot(month) {
     if(!ready||!/^[0-9]{4}-[0-9]{2}$/.test(month||''))return {ready:false}
@@ -187,16 +188,22 @@
     chartWeeks=C.spendingWeeks(state.entries,anchor)
     renderSpendingChart()
     renderCategorySpending(month)
-    const rows=showTrash?state.entries.filter(e=>e.deleted):entries.filter(e=>!e.deleted)
+    renderList(entries,month)
+    notifyDashboard()
+  }
+  function renderList(entries,month) {
+    const term=searchText.trim().toLocaleLowerCase()
+    const scope=showTrash?state.entries.filter(e=>e.deleted):term?state.entries.filter(e=>!e.deleted):entries.filter(e=>!e.deleted)
+    const rows=term?scope.filter(e=>[e.note,state.categories.find(c=>c.id===e.categoryId)?.name].some(value=>String(value||'').toLocaleLowerCase().includes(term))):scope
     $('financeListTitle').textContent=showTrash?'휴지통 / 전체 기간':showAll?'전체 내역':`${month} 내역`
+    if(term)$('financeListTitle').textContent=`${showTrash?'휴지통':'전체 내역'} 검색 결과 ${rows.length}건`
     $('financeTrash').textContent=showTrash?'기록으로 돌아가기':'휴지통'
     $('financeAll').classList.toggle('active',showAll)
     $('financeList').innerHTML=rows.length?rows.map(entry=>{
       const category=state.categories.find(c=>c.id===entry.categoryId)?.name||'카테고리 없음'
       const controls=showTrash?`<button data-restore="${entry.id}">복원</button>`:`<button data-edit="${entry.id}">수정</button><button data-delete="${entry.id}">삭제</button>`
       return `<div class="finance-row"><span class="finance-symbol ${entry.type}">${symbols[entry.type]}</span><div class="finance-description"><strong>${escape(entry.note)}</strong><small>${escape(entry.date)} / ${escape(category)}</small></div><strong class="finance-value ${entry.type}">${symbols[entry.type]} ${money(entry.amount)}</strong><div class="finance-row-actions">${controls}</div></div>`
-    }).join(''):`<div class="review-empty">${showTrash?'휴지통이 비어 있어요.':'아직 기록이 없어요. 만들기를 눌러 첫 내역을 남겨보세요.'}</div>`
-    notifyDashboard()
+    }).join(''):`<div class="review-empty">${term?'검색 결과가 없어요.':showTrash?'휴지통이 비어 있어요.':'아직 기록이 없어요. 만들기를 눌러 첫 내역을 남겨보세요.'}</div>`
   }
   function renderCategories(selected='') {
     $('financeCategory').innerHTML='<option value="">카테고리 선택</option>'+state.categories.map(c=>`<option value="${c.id}">${escape(c.name)}</option>`).join('')
@@ -233,6 +240,12 @@
     link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
   async function init() {
+    const search=document.createElement('div')
+    search.className='finance-search'
+    search.innerHTML='<input id="financeSearch" type="search" placeholder="전체 내역 검색" aria-label="가계부 전체 내역 검색" autocomplete="off"><button type="button" id="financeSearchClear">지우기</button>'
+    $('financeList').before(search)
+    $('financeSearch').addEventListener('input',event=>{searchText=event.target.value;const month=$('financeMonth').value;renderList(state.entries.filter(e=>showAll||e.date.startsWith(month)),month)})
+    $('financeSearchClear').addEventListener('click',()=>{searchText='';$('financeSearch').value='';const month=$('financeMonth').value;renderList(state.entries.filter(e=>showAll||e.date.startsWith(month)),month);$('financeSearch').focus()})
     $('financeMonth').value=C.dateKey(new Date()).slice(0,7)
     try{await reload();ready=true;notifyDashboard();status('이 기기에 저장됨 / 가계부 연결 확인 중…');queueSync()}
     catch(error){status(error.message,true);$('financeCreate').disabled=true}

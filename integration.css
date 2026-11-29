@@ -1,0 +1,7 @@
+.main-view#goalsView { flex-direction: column; overflow: auto; }
+.main-view#wellnessView, .main-view#diaryView { flex-direction: column; overflow: auto; }
+.dashboard-meals, .dashboard-quote, .dashboard-metric.meal { display: none !important; }
+body:not([data-active-tab="tracker"]) .sidebar { display: none; }
+body:not([data-active-tab="tracker"]) .main-content { width: 100%; }
+body[data-active-tab="wellness"], body[data-active-tab="diary"] { background: #fbf3e9; }
+body[data-active-tab="wellness"] .main-content, body[data-active-tab="diary"] .main-content { background: linear-gradient(145deg,#fffaf3,#f7e9d9); }

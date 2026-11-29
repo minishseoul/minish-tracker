@@ -1,0 +1,37 @@
+/* A focused, generous canvas around the existing goal editor. */
+.goals-view { flex-direction:column; overflow:auto; }
+.goals-view .okr-panel { flex:none; width:min(100%, 960px); margin:0 auto; padding:30px 22px 60px; gap:22px; }
+.goals-intro { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:32px; border:1px solid #d4e4fa; border-radius:26px; background:linear-gradient(125deg,#fff 0%,#edf5ff 60%,#dfeeff 100%); box-shadow:0 14px 40px rgba(62,112,184,.08); color:#17365d; }
+.goals-eyebrow { color:#4c80c7; font-size:11px; font-weight:800; letter-spacing:.16em; }
+.goals-intro h1 { font-size:25px; line-height:1.35; margin:10px 0 8px; letter-spacing:-.04em; }
+.goals-intro p { color:#5c7191; font-size:13px; line-height:1.5; margin:0; }
+.goals-progress { flex:0 0 175px; display:flex; flex-direction:column; gap:5px; padding:18px; background:rgba(255,255,255,.8); border-radius:18px; color:#536e93; }
+.goals-progress strong { color:#286bd1; font-size:25px; letter-spacing:-.04em; }
+.goals-progress span { font-size:11px; line-height:1.45; }
+.goals-progress-track { height:6px; background:#dce8fa; border-radius:8px; overflow:hidden; margin-top:8px; }
+.goals-progress-track i { display:block; height:100%; width:0; background:#4489ef; border-radius:inherit; transition:width .2s ease; }
+.goals-view .okr-period-label { font-size:21px; color:#16385f; }
+.goals-view .okr-tabs { width:min(100%,420px); padding:5px; }
+.goals-view .okr-tab { padding:10px; font-size:12px; }
+.goals-view .okr-fields { gap:20px; }
+.goals-view .goal-period-nav { margin:0; color:#49648c; font-size:13px; font-weight:700; }
+.goals-view .goal-period-nav button { min-height:38px; min-width:38px; font-size:13px; }
+.goals-view #goalAreaFields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.goals-view .goal-area-field { display:flex; flex-direction:column; gap:16px; min-height:184px; margin:0; padding:20px; border-radius:20px; box-shadow:0 7px 24px rgba(55,95,150,.06); }
+.goals-view .goal-area-heading { font-size:14px; margin:0; }
+.goals-view .goal-complete { font-size:12px; }
+.goals-view .goal-complete input { width:20px; height:20px; }
+.goals-view .goal-area-field .okr-textarea { flex:1; min-height:90px; font-size:14px; line-height:1.6; }
+.goals-view .okr-field { max-width:480px; }
+.goals-view .okr-label { font-size:12px; }
+.goals-view .okr-input { min-height:44px; background:#fff; font-size:14px; }
+@media(max-width:760px) {
+  .goals-view .okr-panel { padding:18px 4px 45px; gap:18px; }
+  .goals-intro { padding:22px; flex-direction:column; align-items:stretch; gap:16px; }
+  .goals-intro h1 { font-size:21px; }
+  .goals-progress { flex:auto; padding:14px; }
+  .goals-view #goalAreaFields { grid-template-columns:1fr; gap:10px; }
+  .goals-view .goal-area-field { min-height:130px; padding:17px; }
+  .goals-view .goal-area-field .okr-textarea { min-height:60px; font-size:16px; }
+  .goals-view .okr-input { font-size:16px; }
+}

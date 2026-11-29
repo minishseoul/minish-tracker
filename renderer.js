@@ -287,7 +287,7 @@ function renderReview() {
   const pct = total > 0 ? Math.round(done / total * 100) : 0
 
   document.getElementById('reviewWeekTitle').textContent = `${weekInfo.year}년 ${weekInfo.week}주차 대시보드`
-  document.getElementById('reviewWeekRange').textContent = `${formatWeekRange(dates)} / 목표부터 돈과 식사까지 한눈에`
+  document.getElementById('reviewWeekRange').textContent = `${formatWeekRange(dates)} / 목표와 루틴, 지출을 한눈에`
   renderGoalDashboard()
 
   const goalAreas=data.okr[getViewedWeekKey()]?.areas||{},goals=MinishCore.AREAS.map(area=>goalAreas[area]).filter(goal=>goal?.text?.trim())
@@ -1167,6 +1167,12 @@ function openDayPicker(idx, anchorEl) {
   refreshDurationControls(routine)
 
   const popup = document.getElementById('dayPickerPopup')
+  const nameInput = document.getElementById('dppRoutineName')
+  nameInput.value = routine.name
+  const visibleIndices = [...document.querySelectorAll('#routineBody tr[data-idx]')].map(row => Number(row.dataset.idx))
+  const visiblePosition = visibleIndices.indexOf(idx)
+  document.getElementById('dppMoveUp').disabled = visiblePosition <= 0
+  document.getElementById('dppMoveDown').disabled = visiblePosition >= visibleIndices.length - 1
   const rect  = anchorEl.getBoundingClientRect()
   popup.style.left = `${rect.left}px`
   popup.style.top  = `${rect.bottom + 7}px`
@@ -1260,6 +1266,43 @@ function applyEndDate(value) {
 
 function wirePopup() {
   const popup = document.getElementById('dayPickerPopup')
+
+  const controls = document.createElement('div')
+  controls.className = 'dpp-routine-controls'
+  controls.innerHTML = '<label for="dppRoutineName">목표 이름</label><input id="dppRoutineName" class="dpp-routine-name" maxlength="30" type="text"><div class="dpp-routine-actions"><button type="button" id="dppSaveName">이름 저장</button><button type="button" id="dppMoveUp">↑ 위로</button><button type="button" id="dppMoveDown">↓ 아래로</button><button type="button" id="dppDelete">삭제</button></div>'
+  popup.prepend(controls)
+  document.getElementById('dppSaveName').addEventListener('click', () => {
+    if (dppIdx === null) return
+    const input = document.getElementById('dppRoutineName')
+    const name = input.value.trim()
+    if (!name) { input.value = data.routines[dppIdx].name; return }
+    renameRoutine(dppIdx, name)
+    renderGrid()
+  })
+  function moveRoutine(delta) {
+    if (dppIdx === null) return
+    const visible = [...document.querySelectorAll('#routineBody tr[data-idx]')].map(row => Number(row.dataset.idx))
+    const position = visible.indexOf(dppIdx)
+    const destination = visible[position + delta]
+    if (destination === undefined) return
+    const [routine] = data.routines.splice(dppIdx, 1)
+    data.routines.splice(destination, 0, routine)
+    dppIdx = destination
+    renderGrid()
+    save()
+    const nextVisible = [...document.querySelectorAll('#routineBody tr[data-idx]')].map(row => Number(row.dataset.idx))
+    const nextPosition = nextVisible.indexOf(dppIdx)
+    document.getElementById('dppMoveUp').disabled = nextPosition <= 0
+    document.getElementById('dppMoveDown').disabled = nextPosition >= nextVisible.length - 1
+  }
+  document.getElementById('dppMoveUp').addEventListener('click', () => moveRoutine(-1))
+  document.getElementById('dppMoveDown').addEventListener('click', () => moveRoutine(1))
+  document.getElementById('dppDelete').addEventListener('click', () => {
+    if (dppIdx === null) return
+    const idx = dppIdx
+    closeDayPicker()
+    openConfirmDelete(idx)
+  })
 
   document.getElementById('dppTargets').addEventListener('click', e => {
     const btn = e.target.closest('.dpp-target-btn')
@@ -1432,6 +1475,7 @@ function wire() {
       if (activeView === 'quote') renderDailyQuoteView()
       if (activeView === 'dictionary') window.MinishDictionary?.open()
       if (activeView === 'sober' || activeView === 'workout') window.MinishHealth?.render(activeView)
+      if (activeView === 'wellness' || activeView === 'diary') window.MinishWellness?.render(activeView)
     })
   })
 
@@ -1604,6 +1648,7 @@ function wire() {
     if (activeView === 'finance') window.MinishFinance?.refreshWeeklyFilters()
     if (activeView === 'meal') renderMealTracker()
     if (activeView === 'sober' || activeView === 'workout') window.MinishHealth?.render(activeView)
+    if (activeView === 'wellness' || activeView === 'diary') window.MinishWellness?.render(activeView)
   })
 }
 
@@ -1649,6 +1694,7 @@ async function init() {
   renderOKR()
   renderGrid()
   wire()
+  window.MinishWellness?.wire()
   renderMealTracker()
   renderDailyQuoteView()
   if (removedAiQuotes) save()

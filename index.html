@@ -15,7 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="goals.css?v=16">
+  <link rel="stylesheet" href="wellness.css?v=16">
+  <link rel="stylesheet" href="integration.css?v=16">
 </head>
 <body spellcheck="false" class="web-locked">
 
@@ -127,14 +130,16 @@
 
       <nav class="view-tabs" aria-label="메인 화면">
         <button class="view-tab active" data-view="tracker">체커보드</button>
+        <button class="view-tab" data-view="goals">목표</button>
         <button class="view-tab" data-view="review">대시보드</button>
+        <button class="view-tab" data-view="wellness">웰니스</button>
+        <button class="view-tab" data-view="diary">일기</button>
         <button class="view-tab" data-view="finance">가계부</button>
-        <button class="view-tab" data-view="meal">식단관리</button>
-        <button class="view-tab" data-view="sober">Sober</button>
-        <button class="view-tab" data-view="workout">운동</button>
-        <button class="view-tab" data-view="quote">오늘의 문장</button>
-        <button class="view-tab" data-view="dictionary">사전</button>
       </nav>
+
+      <section class="main-view goals-view" id="goalsView"></section>
+      <section class="main-view" id="wellnessView"><div id="wellnessContent" class="well-shell"></div></section>
+      <section class="main-view" id="diaryView"><div id="journalContent" class="well-shell"></div></section>
 
       <section class="main-view tracker-view active" id="trackerView">
         <div class="grid-toolbar">
@@ -528,10 +533,13 @@
   <script src="supabase-config.js?v=4"></script>
   <script src="minish-core.js?v=15"></script>
   <script src="platform.js?v=9"></script>
-  <script src="renderer.js?v=15"></script>
+  <script src="goals.js?v=16"></script>
+  <script src="wellness.js?v=16"></script>
+  <script src="renderer.js?v=16"></script>
   <script src="health.js?v=15"></script>
-  <script src="finance.js?v=15"></script>
+  <script src="finance.js?v=16"></script>
   <script src="dictionary-search.js?v=15"></script>
   <script src="dictionary.js?v=15"></script>
+  <script src="integration.js?v=16"></script>
 </body>
 </html>
