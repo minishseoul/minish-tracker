@@ -1,4 +1,4 @@
-const CACHE_NAME = 'minish-tracker-v17'
+const CACHE_NAME = 'minish-tracker-v18'
 const APP_SHELL = [
   './',
   './index.html',
@@ -6,9 +6,9 @@ const APP_SHELL = [
   './goals.css?v=16',
   './goals.js?v=17',
   './wellness.css?v=16',
-  './wellness.js?v=17',
-  './wellness-tips.js?v=17',
-  './design-system.css?v=17',
+  './wellness.js?v=18',
+  './wellness-tips.js?v=18',
+  './design-system.css?v=18',
   './integration.css?v=16',
   './integration.js?v=17',
   './platform.js?v=9',
