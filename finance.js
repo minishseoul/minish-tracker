@@ -198,6 +198,9 @@
     const rows=term?scope.filter(e=>[e.note,state.categories.find(c=>c.id===e.categoryId)?.name].some(value=>String(value||'').toLocaleLowerCase().includes(term))):scope
     $('financeListTitle').textContent=showTrash?'휴지통 / 전체 기간':showAll?'전체 내역':`${month} 내역`
     if(term)$('financeListTitle').textContent=`${showTrash?'휴지통':'전체 내역'} 검색 결과 ${rows.length}건`
+    const searchTotal=$('financeSearchTotal')
+    searchTotal.hidden=!term
+    if(term)searchTotal.textContent=`검색 지출 합계 ${money(rows.filter(entry=>entry.type==='expense').reduce((sum,entry)=>sum+entry.amount,0))}`
     $('financeTrash').textContent=showTrash?'기록으로 돌아가기':'휴지통'
     $('financeAll').classList.toggle('active',showAll)
     $('financeList').innerHTML=rows.length?rows.map(entry=>{

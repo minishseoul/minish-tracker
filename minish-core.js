@@ -30,13 +30,16 @@
     if(data.goalSchemaVersion!==2){data.goalSchemaVersion=2;changed=true}
     return changed
   }
+  function goalStatus(goal) {
+    return Number.isInteger(goal?.status) && goal.status >= 0 && goal.status <= 4 ? goal.status : goal?.done === true ? 1 : 0
+  }
   function goalStats(okr,year,scope) {
     const re={year:/^\d{4}$/,quarter:/^\d{4}-Q[1-4]$/,month:/^\d{4}-\d{2}$/,week:/^\d{4}-W\d{2}$/}[scope]
     const entries=Object.entries(okr||{}).filter(([key])=>re.test(key)&&key.slice(0,4)===String(year)).sort(([a],[b])=>a.localeCompare(b))
     const areas=AREAS.map(area=>{
       const goals=entries.flatMap(([key,value])=>{
         const goal=value?.areas?.[area]
-        return goal?.text?.trim()?[{key,area,text:goal.text,done:goal.done===true}]:[]
+        return goal?.text?.trim()?[{key,area,text:goal.text,done:[1,2].includes(goalStatus(goal))}]:[]
       })
       return {area,total:goals.length,done:goals.filter(x=>x.done).length,goals}
     })
@@ -230,6 +233,6 @@
     if(!key)return []
     return Object.entries(workouts||{}).filter(([date])=>date<before).flatMap(([date,rows])=>Object.values(rows).filter(row=>completedWorkout(row)&&String(row.note).trim().toLocaleLowerCase()===key).map(row=>({date,row,sets:workoutSets(row).map(([,s])=>s).filter(s=>s.done&&Number(s.reps)>0)}))).sort((a,b)=>b.date.localeCompare(a.date)||(b.row.createdAt||0)-(a.row.createdAt||0))
   }
-  return {workoutSets,completedWorkout,workoutHistory,stableStringify,AREAS,dateKey,validDate,weekKey,periodKey,migrateGoals,goalStats,validEvent,sortEvents,replay,totals,spendingWeeks,spendingCategories,
+  return {workoutSets,completedWorkout,workoutHistory,stableStringify,AREAS,dateKey,validDate,weekKey,periodKey,migrateGoals,goalStatus,goalStats,validEvent,sortEvents,replay,totals,spendingWeeks,spendingCategories,
     trackerContent,trackerLeaves,ensureTrackerVersions,changedTrackerPaths,markTrackerChanges,rebaseTrackerChanges,mergeTrackerData,mealStats}
 })

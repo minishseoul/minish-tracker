@@ -18,10 +18,19 @@
     // Keep ISO week keys for existing records, but display a calendar-month label.
     const periodLabel = document.getElementById('okrPeriodLabel');
     const reviewTitle = document.getElementById('reviewWeekTitle');
+    const weekRange = document.createElement('div');
+    weekRange.className = 'goals-week-range';
+    periodLabel.after(weekRange);
     function updatePeriodLabel() {
       if (typeof activePeriod !== 'undefined' && activePeriod === 'week') {
         const label = monthWeekLabel(getPeriodDate('week'));
         if (periodLabel.textContent !== label) periodLabel.textContent = label;
+        const dates = getWeekDates(weekOffset);
+        const format = day => `${day.getMonth()+1}월 ${day.getDate()}일 (${DAY_KO[day.getDay()]})`;
+        weekRange.textContent = `${format(dates[0])} ~ ${format(dates[6])}`;
+        weekRange.hidden = false;
+      } else {
+        weekRange.hidden = true;
       }
     }
     function updateReviewTitle() {
@@ -40,7 +49,7 @@
     function updateProgress() {
       const inputs = [...fields.querySelectorAll('[data-goal-area]')];
       const written = inputs.filter(input => input.value.trim());
-      const done = written.filter(input => fields.querySelector(`[data-goal-check="${input.dataset.goalArea}"]`)?.checked).length;
+      const done = written.filter(input => [1,2].includes(Number(fields.querySelector(`[data-goal-check="${input.dataset.goalArea}"]`)?.dataset.status))).length;
       intro.querySelector('strong').textContent = `${done} / ${written.length}`;
       intro.querySelector('.goals-progress span').textContent = '목표 달성';
       intro.querySelector('.goals-progress-track i').style.width = `${written.length ? done / written.length * 100 : 0}%`;

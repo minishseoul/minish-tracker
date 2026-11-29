@@ -126,6 +126,53 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
   .review-toolbar .review-title { word-break: keep-all; }
   .review-toolbar .week-nav { margin-left: auto; }
 }
+
+/* Checkerboard cover and compact goal statuses. */
+.sidebar { display:none !important; }
+.tracker-view .photo-frame { width:100%; height:clamp(110px,12vw,170px); aspect-ratio:auto; border-radius:16px; background:#eaf2fc; border:1px solid #e0e9f4; }
+.tracker-view .photo-img { object-fit:cover; object-position:center 48%; }
+.tracker-view .photo-gradient { display:none; }
+.tracker-view .photo-placeholder { flex-direction:row; gap:10px; color:#819abd; }
+.tracker-view .photo-placeholder span { font-size:11px; letter-spacing:0; }
+.tracker-view .photo-overlay { inset:auto 12px 12px auto; padding:8px 12px; border-radius:10px; background:#172d4ca6; color:#fff; letter-spacing:0; font-size:11px; }
+.tracker-view .photo-frame:focus-visible { outline:2px solid #4e84e3; outline-offset:2px; }
+.goals-week-range { margin-top:-12px; color:#7187a5; font-size:12px; font-weight:600; }
+.goal-status { display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:6px 9px; border:0; border-radius:10px; background:#f4f7fb; color:#6a7e99; font:inherit; font-size:11px; font-weight:650; cursor:pointer; white-space:nowrap; }
+.goal-status:disabled { opacity:.6; cursor:default; }
+.goal-status i { width:13px; height:13px; border-radius:4px; background:#edf2f8; border:1px solid #ccd9eb; flex:none; }
+.goal-status-1 i { background:#4f80db; border-color:#4f80db; }.goal-status-2 i { background:#99b9eb; border-color:#99b9eb; }
+.goal-status-3 i { background:#e6b56b; border-color:#e6b56b; }.goal-status-4 i { background:#d9828d; border-color:#d9828d; }
+.dashboard-goal-status.goal-status-dot-0 { color:#9caec5; }.dashboard-goal-status.goal-status-dot-1 { color:#4f80db; }.dashboard-goal-status.goal-status-dot-2 { color:#80a9e6; }.dashboard-goal-status.goal-status-dot-3 { color:#d8983b; }.dashboard-goal-status.goal-status-dot-4 { color:#cf7481; }
+.dashboard-wellness { background:linear-gradient(145deg,#fff,#fffaf5); border-color:#f0e6dd; }
+.dashboard-wellness .review-panel-header h2::before { background:#d9aa8c; }
+.dashboard-wellness-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:18px; }
+.dashboard-wellness-stats > div { min-width:0; padding:12px; border-radius:12px; background:#fbf6f1; display:flex; flex-direction:column; gap:5px; }
+.dashboard-wellness-stats span { font-size:11px; color:#806758; }.dashboard-wellness-stats strong { color:#6e4836; font-size:17px; }.dashboard-wellness-stats small { color:#9b8273; font-size:10px; }
+.finance-list-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.finance-list-actions strong { color:#c64b57; font-size:12px; white-space:nowrap; }
+.well-meals { gap:0; }
+.well-meal { display:grid; grid-template-columns:62px minmax(0,1fr); align-items:start; gap:12px; padding:16px 0; border-top:1px solid #f1e9e2; }
+.well-meal:first-child { border-top:0; padding-top:2px; }
+.well-meal strong { display:flex; align-items:center; gap:6px; padding-top:12px; color:#735746; font-size:13px; }
+.well-meal .well-meal-icon { display:inline; font-size:17px; }
+.well-meal-body { display:grid; gap:7px; min-width:0; }
+.well-meal-body input { grid-column:auto; min-height:43px; padding:9px 12px; }
+.well-meal-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+.well-meal-choice { display:flex; justify-content:center; align-items:center; gap:5px; min-width:0; min-height:39px; border:1px solid #eee3da; border-radius:10px; background:#fcfaf7; color:#80695a; font:inherit; font-size:12px; cursor:pointer; white-space:nowrap; }
+.well-meal-choice span { font-size:16px; line-height:1; }
+.well-meal-choice.selected { color:#854929; background:#fae9da; border-color:#dcaa8d; font-weight:700; }
+@media(max-width:760px) {
+  .tracker-view .photo-frame { width:100%; height:105px; grid-row:auto; }
+  .tracker-view .photo-placeholder svg { width:22px; height:22px; }
+  .tracker-view .photo-placeholder span { font-size:11px; letter-spacing:0; }
+  .well-meal { grid-template-columns:46px minmax(0,1fr); gap:8px; }
+  .well-meal strong { flex-direction:column; gap:4px; padding-top:5px; }
+  .well-meal-choice { gap:3px; font-size:11px; }
+  .well-meal-choice span { font-size:14px; }
+}
+@media(max-width:360px) {
+  .well-meal-choice { flex-direction:column; gap:3px; min-height:52px; font-size:10px; }
+}
 .finance-heading { display:flex; align-items:center; gap:12px; }
 .finance-heading-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; color:#537ac1; background:#e7effd; flex:none; }
 .finance-heading-mark svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }

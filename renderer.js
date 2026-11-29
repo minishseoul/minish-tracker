@@ -291,7 +291,7 @@ function renderReview() {
   renderGoalDashboard()
 
   const goalAreas=data.okr[getViewedWeekKey()]?.areas||{},goals=MinishCore.AREAS.map(area=>goalAreas[area]).filter(goal=>goal?.text?.trim())
-  const goalsDone=goals.filter(goal=>goal.done).length,goalPct=goals.length?Math.round(goalsDone/goals.length*100):0
+  const goalsDone=goals.filter(goal=>[1,2].includes(MinishCore.goalStatus(goal))).length,goalPct=goals.length?Math.round(goalsDone/goals.length*100):0
   document.getElementById('dashboardGoalMetric').textContent=goals.length?`${goalPct}%`:'-'
   document.getElementById('dashboardGoalMetricDetail').textContent=goals.length?`${goalsDone} / ${goals.length} 달성`:'이번 주 목표 없음'
   document.getElementById('dashboardRoutineMetric').textContent=total?`${pct}%`:'-'
@@ -330,6 +330,11 @@ function renderReview() {
   }
 
   const mealStats=MinishCore.mealStats(data.meals,dates.map(toDK))
+  const wellness=dates.map(date=>data.wellness?.[toDK(date)]||{})
+  const exercise=wellness.filter(day=>day.exercise).length
+  const food=wellness.filter(day=>day.cleanFood).length
+  const meditation=wellness.filter(day=>day.meditation).length
+  document.getElementById('dashboardWellness').innerHTML=`<div class="dashboard-wellness-stats"><div><span>💪 운동</span><strong>${exercise} / 3일</strong><small>${exercise>=3?'주간 목표 달성':'주간 목표 3일'}</small></div><div><span>🥗 식단 체크</span><strong>${food}일</strong><small>체크한 날</small></div><div><span>🧘 명상</span><strong>${meditation}일</strong><small>체크한 날</small></div><div><span>🍽️ 식사 기록</span><strong>${mealStats.recorded}끼</strong><small>기록한 끼니</small></div></div>`
   document.getElementById('dashboardMealMetric').textContent=`${mealStats.recorded}끼니`
   document.getElementById('dashboardMealMetricDetail').textContent=mealStats.recorded?'이번 주 기록':'아직 기록 없음'
   renderDashboardBreakdown('dashboardMealQuality','식단 상태',mealStats.ratings,mealStats.rated,MEAL_RATINGS)
@@ -766,7 +771,8 @@ function renderOKR() {
   document.getElementById('goalAreaFields').innerHTML = MinishCore.AREAS.map(area => {
     const goal = okr.areas?.[area] || {}
     const symbols = {Work:'✳', Health:'✿', Music:'♫'}
-    return `<div class="goal-area-field goal-area-${area.toLowerCase()}${goal.done && goal.text?.trim()?' completed':''}"><div class="goal-area-heading"><label class="goal-area-label" for="goal${area}"><span class="goal-area-symbol" aria-hidden="true">${symbols[area]||'○'}</span>${area}</label><label class="goal-complete"><input type="checkbox" data-goal-check="${area}" aria-label="${area} 목표 달성" ${goal.done && goal.text?.trim()?'checked':''} ${goal.text?.trim()?'':'disabled'}><span>달성</span></label></div><textarea id="goal${area}" class="okr-textarea" data-goal-area="${area}" maxlength="300" rows="2" placeholder="${area}에서 이루고 싶은 목표">${esc(goal.text||'')}</textarea></div>`
+    const status=goal.text?.trim()?MinishCore.goalStatus(goal):0
+    return `<div class="goal-area-field goal-area-${area.toLowerCase()}${[1,2].includes(status)?' completed':''}"><div class="goal-area-heading"><label class="goal-area-label" for="goal${area}"><span class="goal-area-symbol" aria-hidden="true">${symbols[area]||'○'}</span>${area}</label><button type="button" class="goal-status goal-status-${status}" data-goal-check="${area}" data-status="${status}" aria-label="${area} 목표 상태: ${STATUS[status].label}. 누르면 상태 변경" ${goal.text?.trim()?'':'disabled'}><i aria-hidden="true"></i><span>${STATUS[status].label}</span></button></div><textarea id="goal${area}" class="okr-textarea" data-goal-area="${area}" maxlength="300" rows="2" placeholder="${area}에서 이루고 싶은 목표">${esc(goal.text||'')}</textarea></div>`
   }).join('')
   document.getElementById('okrKeyword').value = okr.keyword || ''
 }
@@ -779,10 +785,14 @@ function persistOKR() {
     const input = document.querySelector(`[data-goal-area="${area}"]`)
     const check = document.querySelector(`[data-goal-check="${area}"]`)
     const text = input.value
-    const done = Boolean(text.trim() && check.checked)
-    data.okr[key].areas[area] = { text, done }
+    const status = text.trim() ? Number(check.dataset.status)||0 : 0
+    const done = [1,2].includes(status)
+    data.okr[key].areas[area] = { ...(data.okr[key].areas[area]||{}), text, status, done }
     check.disabled = !text.trim()
-    check.checked = done
+    check.dataset.status = status
+    check.className = `goal-status goal-status-${status}`
+    check.querySelector('span').textContent = STATUS[status].label
+    check.setAttribute('aria-label', `${area} 목표 상태: ${STATUS[status].label}. 누르면 상태 변경`)
     input.closest('.goal-area-field').classList.toggle('completed',done)
   })
   data.okr[key].keyword = document.getElementById('okrKeyword').value
@@ -802,7 +812,8 @@ function renderGoalDashboard() {
   const weekGoals=data.okr[key]?.areas||{}
   areas.innerHTML=MinishCore.AREAS.map(area=>{
     const goal=weekGoals[area]||{},written=Boolean(goal.text?.trim())
-    return `<div class="dashboard-goal-row${goal.done&&written?' done':''}"><span>${goal.done&&written?'✓':'○'}</span><strong>${area}</strong><p>${written?esc(goal.text.trim()):'이번 주 목표 없음'}</p></div>`
+    const status=written?MinishCore.goalStatus(goal):0
+    return `<div class="dashboard-goal-row${[1,2].includes(status)?' done':''}"><span class="dashboard-goal-status goal-status-dot-${status}" title="${STATUS[status].label}" aria-label="${STATUS[status].label}">${status===1?'✓':'●'}</span><strong>${area}</strong><p>${written?esc(goal.text.trim()):'이번 주 목표 없음'}</p></div>`
   }).join('')
 }
 
@@ -1461,6 +1472,7 @@ function wire() {
     save();renderReview()
   })
   document.getElementById('photoFrame').addEventListener('click', onPhotoClick)
+  document.getElementById('photoFrame').addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();onPhotoClick()}})
 
   document.querySelectorAll('.view-tab').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1491,6 +1503,13 @@ function wire() {
   })
 
   document.getElementById('goalAreaFields').addEventListener('input',persistOKR)
+  document.getElementById('goalAreaFields').addEventListener('click',event=>{
+    const button=event.target.closest('[data-goal-check]')
+    if(!button||button.disabled)return
+    button.dataset.status=String((Number(button.dataset.status)+1)%5)
+    persistOKR()
+    button.dispatchEvent(new Event('change',{bubbles:true}))
+  })
   document.getElementById('okrKeyword').addEventListener('input', persistOKR)
   document.getElementById('reviewView').addEventListener('click',event=>{
     const button=event.target.closest('[data-dashboard-view]')

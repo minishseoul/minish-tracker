@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="goals.css?v=16">
   <link rel="stylesheet" href="wellness.css?v=16">
   <link rel="stylesheet" href="integration.css?v=16">
-  <link rel="stylesheet" href="design-system.css?v=19">
+  <link rel="stylesheet" href="design-system.css?v=20">
 </head>
 <body spellcheck="false" class="web-locked">
 
@@ -70,39 +70,6 @@
     <!-- ─── Left Sidebar ──────────────────────────── -->
     <aside class="sidebar">
 
-      <!-- Photo Frame (4:5) -->
-      <div class="photo-frame" id="photoFrame" title="클릭하여 사진 변경">
-        <div class="photo-placeholder" id="photoPlaceholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <path d="m21 15-5-5L5 21"/>
-          </svg>
-          <span>이번 주 사진</span>
-        </div>
-        <img id="photoImg" class="photo-img" style="display:none" alt="">
-        <div class="photo-overlay">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-          </svg>
-          사진 변경
-        </div>
-        <div class="photo-gradient"></div>
-      </div>
-
-      <!-- Weekly Stats -->
-      <div class="weekly-stats">
-        <div class="stats-header">
-          <span class="stats-label">THIS WEEK</span>
-          <span class="stats-percent" id="statsPercent">0%</span>
-        </div>
-        <div class="stats-bar">
-          <div class="stats-bar-fill" id="statsBarFill"></div>
-        </div>
-        <div class="stats-detail" id="statsDetail">루틴을 추가해 시작하세요</div>
-      </div>
-
       <!-- OKR Panel -->
       <div class="okr-panel">
         <div class="okr-period-label" id="okrPeriodLabel"></div>
@@ -141,6 +108,11 @@
       <section class="main-view" id="wellnessView"><div id="wellnessContent" class="well-shell"></div></section>
 
       <section class="main-view tracker-view active" id="trackerView">
+        <div class="photo-frame" id="photoFrame" role="button" tabindex="0" aria-label="체커보드 사진 변경" title="사진 변경">
+          <div class="photo-placeholder" id="photoPlaceholder"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>사진 추가</span></div>
+          <img id="photoImg" class="photo-img" style="display:none" alt="">
+          <div class="photo-overlay">사진 변경</div><div class="photo-gradient"></div>
+        </div>
         <div class="grid-toolbar">
           <div class="week-nav">
             <span class="tracker-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -231,8 +203,9 @@
               <div id="dashboardWeeklySpending"></div>
             </article>
 
-            <article class="review-panel dashboard-panel dashboard-meals">
-              <div class="review-panel-header"><div><span class="review-panel-kicker">MEALS</span><h2>이번 주 식단</h2></div><button class="dashboard-open" type="button" data-dashboard-view="meal">식단 기록 →</button></div>
+            <article class="review-panel dashboard-panel dashboard-wellness">
+              <div class="review-panel-header"><div><h2>이번 주 웰니스</h2></div><button class="dashboard-open" type="button" data-dashboard-view="wellness">웰니스 열기 →</button></div>
+              <div id="dashboardWellness"></div>
               <div class="dashboard-meal-block" id="dashboardMealQuality"></div>
               <div class="dashboard-meal-block" id="dashboardMealPlaces"></div>
             </article>
@@ -260,11 +233,11 @@
         <div class="finance-scroll">
           <div class="finance-filter"><button id="financePrevMonth" class="nav-btn" aria-label="이전 가계부 월">←</button><input type="month" id="financeMonth" aria-label="가계부 월"><button id="financeNextMonth" class="nav-btn" aria-label="다음 가계부 월">→</button><button id="financeCurrentMonth" class="today-btn">이번 달</button><button id="financeAll" class="today-btn">전체 내역</button></div>
           <div class="finance-summary" id="financeSummary"></div>
-          <article class="review-panel finance-transactions"><div class="review-panel-header"><div><h2 id="financeListTitle">이번 달 내역</h2></div><button id="financeTrash" class="today-btn">휴지통</button></div><div id="financeList"></div></article>
           <div class="finance-filter"><label for="financeCategoryWeek">카테고리 집계 주차</label><select id="financeCategoryWeek" aria-label="카테고리 지출 집계 주차"></select></div>
           <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><h2>주차별 카테고리 지출</h2></div></div><p class="feature-help">월요일부터 일요일까지 집계합니다.</p><div class="category-spending-summary"><div><span id="financeWeekCategoriesRange"></span><strong id="financeWeekCategoriesTotal">0원</strong></div></div><ul id="financeWeekCategories" class="category-spending-list" aria-label="선택 주 카테고리별 지출"></ul></article>
           <article class="review-panel finance-chart-panel"><div class="review-panel-header"><div><h2>주차별 쓴 돈</h2></div><span class="feature-help">최근 8주 / 날짜를 눌러 주간 내역 확인</span></div><p class="feature-help">선택한 카테고리만 주간 그래프와 합계에 반영됩니다.</p><div id="financeExpenseFilters" class="expense-category-filters" aria-label="주간 지출 카테고리 선택"></div><div id="financeChart" class="finance-chart" role="group" aria-label="주차별 지출 그래프"></div></article>
           <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><span class="review-panel-kicker">MONTHLY CATEGORIES</span><h2>카테고리별 쓴 돈</h2></div><span id="financeCategoryMonth" class="feature-help"></span></div><div class="category-spending-summary"><div><span>선택 월 총 지출</span><strong id="financeCategoryTotal">0원</strong></div><span id="financeCategoryCount"></span></div><ul id="financeCategorySpending" class="category-spending-list" aria-label="선택 월 카테고리별 지출"></ul></article>
+          <article class="review-panel finance-transactions"><div class="review-panel-header"><div><h2 id="financeListTitle">이번 달 내역</h2></div><div class="finance-list-actions"><strong id="financeSearchTotal" hidden aria-live="polite"></strong><button id="financeTrash" class="today-btn">휴지통</button></div></div><div id="financeList"></div></article>
           <div class="finance-tools"><button id="financeCategories" class="today-btn">카테고리 관리</button><button id="financeSync" class="today-btn">지금 동기화</button><button id="financeExport" class="today-btn">전체 백업</button><button id="financeImport" class="today-btn">백업 불러오기</button><input id="financeImportFile" type="file" accept="application/json,.json" hidden></div>
           <p class="finance-status" id="financeStatus" role="status">가계부 저장소 확인 중…</p>
           <p class="feature-help">합계 = 수입 − 지출 − 저축/투자. 실제 은행 잔액이 아닌, 입력한 기록의 합계입니다.<br>삭제/수정 이력은 보관됩니다. 오프라인 기록은 연결 후 동기화되며, 브라우저 데이터 삭제 전에는 전체 백업을 보관하세요.</p>
@@ -531,14 +504,14 @@
   </div>
 
   <script src="supabase-config.js?v=4"></script>
-  <script src="minish-core.js?v=15"></script>
+  <script src="minish-core.js?v=20"></script>
   <script src="platform.js?v=9"></script>
-  <script src="goals.js?v=19"></script>
+  <script src="goals.js?v=20"></script>
   <script src="wellness-tips.js?v=18"></script>
-  <script src="wellness.js?v=19"></script>
-  <script src="renderer.js?v=19"></script>
+  <script src="wellness.js?v=20"></script>
+  <script src="renderer.js?v=20"></script>
   <script src="health.js?v=15"></script>
-  <script src="finance.js?v=19"></script>
+  <script src="finance.js?v=20"></script>
   <script src="dictionary-search.js?v=15"></script>
   <script src="dictionary.js?v=15"></script>
   <script src="integration.js?v=17"></script>
