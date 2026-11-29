@@ -181,7 +181,8 @@
     const month=$('financeMonth').value
     const entries=state.entries.filter(e=>showAll||e.date.startsWith(month))
     const sums=C.totals(entries)
-    $('financeSummary').innerHTML=['income','expense','investment','net'].map(type=>`<article class="finance-total ${type}"><span>${names[type]||'기록 합계'}</span><strong>${type==='net'?(sums.net<0?'−':'+'):symbols[type]} ${money(Math.abs(sums[type]))}</strong></article>`).join('')
+    const summaryMarks={income:'↗',expense:'↘',investment:'✳',net:'＝'}
+    $('financeSummary').innerHTML=['income','expense','investment','net'].map(type=>`<article class="finance-total ${type}"><span class="finance-total-label"><i class="finance-total-mark" aria-hidden="true">${summaryMarks[type]}</i>${names[type]||'기록 합계'}</span><strong>${type==='net'?(sums.net<0?'−':'+'):symbols[type]} ${money(Math.abs(sums[type]))}</strong></article>`).join('')
     // Both spending reports follow the selected month, even in the all-records list.
     const today=C.dateKey(new Date())
     const anchor=month===today.slice(0,7)?today:C.dateKey(new Date(Number(month.slice(0,4)),Number(month.slice(5)),0))

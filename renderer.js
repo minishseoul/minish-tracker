@@ -765,7 +765,8 @@ function renderOKR() {
   const okr = data.okr[getOKRKey(activePeriod)] || {}
   document.getElementById('goalAreaFields').innerHTML = MinishCore.AREAS.map(area => {
     const goal = okr.areas?.[area] || {}
-    return `<div class="goal-area-field${goal.done && goal.text?.trim()?' completed':''}"><div class="goal-area-heading"><label for="goal${area}">${area}</label><label class="goal-complete"><input type="checkbox" data-goal-check="${area}" aria-label="${area} 목표 달성" ${goal.done && goal.text?.trim()?'checked':''} ${goal.text?.trim()?'':'disabled'}><span>달성</span></label></div><textarea id="goal${area}" class="okr-textarea" data-goal-area="${area}" maxlength="300" rows="2" placeholder="${area}에서 이루고 싶은 목표">${esc(goal.text||'')}</textarea></div>`
+    const symbols = {Work:'✳', Health:'✿', Music:'♫'}
+    return `<div class="goal-area-field goal-area-${area.toLowerCase()}${goal.done && goal.text?.trim()?' completed':''}"><div class="goal-area-heading"><label class="goal-area-label" for="goal${area}"><span class="goal-area-symbol" aria-hidden="true">${symbols[area]||'○'}</span>${area}</label><label class="goal-complete"><input type="checkbox" data-goal-check="${area}" aria-label="${area} 목표 달성" ${goal.done && goal.text?.trim()?'checked':''} ${goal.text?.trim()?'':'disabled'}><span>달성</span></label></div><textarea id="goal${area}" class="okr-textarea" data-goal-area="${area}" maxlength="300" rows="2" placeholder="${area}에서 이루고 싶은 목표">${esc(goal.text||'')}</textarea></div>`
   }).join('')
   document.getElementById('okrKeyword').value = okr.keyword || ''
 }

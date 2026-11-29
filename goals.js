@@ -35,7 +35,7 @@
     updateReviewTitle();
     const intro = document.createElement('header');
     intro.className = 'goals-intro';
-    intro.innerHTML = '<div><h1>목표</h1></div><div class="goals-progress" aria-live="polite"><strong>0 / 0</strong><span>목표 달성</span><div class="goals-progress-track"><i></i></div></div>';
+    intro.innerHTML = '<div class="goals-title-group"><span class="goals-title-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>목표</h1></div><div class="goals-progress-wrap"><div class="goals-progress-ring" aria-hidden="true"></div><div class="goals-progress" aria-live="polite"><strong>0 / 0</strong><span>목표 달성</span><div class="goals-progress-track"><i></i></div></div></div>';
     panel.prepend(intro);
     function updateProgress() {
       const inputs = [...fields.querySelectorAll('[data-goal-area]')];
@@ -44,6 +44,7 @@
       intro.querySelector('strong').textContent = `${done} / ${written.length}`;
       intro.querySelector('.goals-progress span').textContent = '목표 달성';
       intro.querySelector('.goals-progress-track i').style.width = `${written.length ? done / written.length * 100 : 0}%`;
+      intro.querySelector('.goals-progress-ring').style.setProperty('--goal-progress', `${written.length ? done / written.length * 100 : 0}%`);
     }
     fields.addEventListener('input', updateProgress);
     fields.addEventListener('change', updateProgress);

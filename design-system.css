@@ -86,3 +86,84 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
   .review-toolbar,.finance-toolbar { gap:12px; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+/* Visual identity: small functional marks, not illustrations over the data. */
+.tracker-mark { width:34px; height:34px; margin-right:5px; display:grid; grid-template-columns:repeat(2,7px); grid-template-rows:repeat(2,7px); gap:3px; place-content:center; flex:none; border-radius:11px; background:#e7effd; }
+.tracker-mark i { display:block; border-radius:2px; background:#8cb2ed; }
+.tracker-mark i:first-child,.tracker-mark i:last-child { background:#4c7ed8; }
+.grid-wrapper { box-shadow:0 8px 30px #2f56800b; }
+.date-th.is-today .date-day { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:8px; background:#e5efff; color:#306bd0; }
+.goals-title-group { display:flex; align-items:center; gap:14px; }
+.goals-title-mark { position:relative; display:flex; align-items:end; justify-content:center; gap:3px; width:48px; height:48px; border-radius:15px; background:#eaf2ff; padding-bottom:13px; box-sizing:border-box; flex:none; }
+.goals-title-mark i { width:5px; border-radius:4px; background:#83aae9; }
+.goals-title-mark i:nth-child(1) { height:11px; }.goals-title-mark i:nth-child(2) { height:17px; }.goals-title-mark i:nth-child(3) { height:23px; background:#4779d7; }
+.goals-progress-wrap { display:flex; align-items:center; gap:14px; }
+.goals-progress { flex:0 1 130px; min-width:110px; }
+.goals-progress-ring { --goal-progress:0%; width:46px; height:46px; flex:none; border-radius:50%; background:conic-gradient(#4e80dd var(--goal-progress),#e6eefb 0); position:relative; }
+.goals-progress-ring::after { content:''; position:absolute; inset:6px; border-radius:50%; background:#fff; }
+.goal-area-label { display:inline-flex; align-items:center; gap:10px; }
+.goal-area-symbol { width:32px; height:32px; display:inline-grid; place-items:center; flex:none; border-radius:10px; background:#eaf1ff; color:#4976c7; font-size:18px; line-height:1; font-weight:700; }
+.goal-area-health .goal-area-symbol { background:#edf6ec; color:#63946c; }
+.goal-area-music .goal-area-symbol { background:#f1edfa; color:#8970b4; }
+.goal-area-field.completed .goal-area-symbol { box-shadow:inset 0 0 0 1px #9db9e6; }
+.dashboard-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.dashboard-metric { min-height:124px; gap:8px; background:linear-gradient(145deg,#fff,#f8fbff); }
+.dashboard-metric.primary { background:linear-gradient(145deg,#eaf3ff,#f7faff); border-color:#dce8f8; }
+.dashboard-metric.primary > span,.dashboard-metric.primary > small { color:#536f97; }
+.dashboard-metric.primary > strong { color:#2c5fac; }
+.dashboard-metric > span { display:flex; align-items:center; gap:8px; color:#627792; font-size:11px; letter-spacing:0; }
+.dashboard-metric > small { color:#7589a3; font-size:10px; }
+.metric-icon { display:inline-grid; place-items:center; width:29px; height:29px; flex:none; border-radius:10px; background:#edf3fc; color:#5982c3; font-style:normal; font-size:16px; line-height:1; }
+.dashboard-metric.primary .metric-icon { background:#dbeaff; color:#3a70c7; }
+.dashboard-metric.expense .metric-icon { background:#fbebec; color:#bb5c68; }
+.dashboard-panel { border-color:#e4ebf4; }
+.dashboard-panel .review-panel-header h2::before { content:''; display:inline-block; width:5px; height:17px; margin-right:9px; border-radius:5px; background:#9fbde9; vertical-align:-3px; }
+.dashboard-finance .review-panel-header h2::before { background:#e4a4aa; }
+
+@media (max-width: 600px) {
+  .review-toolbar { flex-wrap: wrap; }
+  .review-toolbar > div:first-child { flex: 1 0 100%; min-width: 0; }
+  .review-toolbar .review-title { word-break: keep-all; }
+  .review-toolbar .week-nav { margin-left: auto; }
+}
+.finance-heading { display:flex; align-items:center; gap:12px; }
+.finance-heading-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; color:#537ac1; background:#e7effd; flex:none; }
+.finance-heading-mark svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.finance-total { background:linear-gradient(150deg,#fff,#f6f9fe); border-color:#e2eaf5; box-shadow:0 3px 12px #27497608; }
+.finance-total .finance-total-label { display:flex; align-items:center; gap:8px; margin:0 0 12px; color:#60748f; font-size:11px; }
+.finance-total-mark { display:inline-grid; place-items:center; width:29px; height:29px; flex:none; border-radius:10px; background:#eaf2ff; color:#3e76d3; font-style:normal; font-size:15px; font-weight:700; }
+.finance-total.expense .finance-total-mark { background:#fbeef0; color:#c8616d; }
+.finance-total.investment .finance-total-mark { background:#f1eefb; color:#8171b1; }
+.finance-total.net .finance-total-mark { background:#e9f3f1; color:#548d85; }
+.well-date-group { display:flex; align-items:center; gap:12px; min-width:0; }
+.well-date-mark { width:46px; height:46px; display:grid; place-items:center; flex:none; border-radius:16px; background:#f8e9d9; color:#b9784f; }
+.well-date-mark svg { width:29px; height:29px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
+.well-progress { background:linear-gradient(125deg,#fff9f1,#fff); border-color:#f0dfcf; }
+.well-dots { gap:7px; }
+.well-dot { border:1px solid #eee3d9; box-sizing:border-box; }
+.well-dot.done { border-color:#b96f4b; box-shadow:0 3px 8px #b96f4b26; }
+.well-check { position:relative; gap:5px; min-height:90px; }
+.well-check .well-check-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; background:#f3e8dc; font-size:20px; line-height:1; }
+.well-check .well-check-label { font-size:13px; line-height:1.3; }
+.well-check .well-check-state { position:absolute; right:9px; top:8px; display:grid; place-items:center; width:19px; height:19px; color:#b7a69a; font-size:15px; line-height:1; }
+.well-check.checked .well-check-state { border-radius:50%; background:#b96f4b; color:#fff; font-size:12px; }
+.well-meal strong { display:flex; align-items:center; flex-direction:column; gap:3px; color:#755a4a; }
+.well-meal-icon { font-size:15px; line-height:1; }
+.well-tip-card { padding:12px 15px; border-radius:14px; background:#f7eee4; border:1px solid #f0e2d5; }
+.well-tip-card::before { content:'✳'; display:grid; place-items:center; width:30px; height:30px; flex:none; border-radius:10px; background:#f0ddc9; color:#a8663f; font-size:17px; }
+@media(max-width:760px) {
+  .tracker-mark { width:30px; height:30px; margin-right:2px; }
+  .goals-title-group { gap:10px; }.goals-title-mark { width:40px; height:40px; border-radius:13px; padding-bottom:10px; }
+  .goals-progress-wrap { gap:8px; }.goals-progress-ring { width:38px; height:38px; }.goals-progress-ring::after { inset:5px; }
+  .goals-progress { flex:0 1 100px; min-width:76px; }
+  .goal-area-symbol { width:30px; height:30px; }
+  .dashboard-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .dashboard-metric { min-height:100px; }.dashboard-metric.expense { grid-column:1 / -1; }
+  .finance-heading-mark { width:38px; height:38px; border-radius:13px; }
+  .well-date-mark { width:38px; height:38px; border-radius:13px; }.well-date-mark svg { width:24px; height:24px; }
+  .well-header h2 { font-size:21px; }.well-date-group { gap:8px; }
+  .well-check { min-height:80px; }.well-check .well-check-icon { width:34px; height:34px; }
+  .well-tip-card:has(.well-tip-text:not(:empty)) { display:grid; grid-template-columns:30px minmax(0,1fr); gap:8px 10px; }
+  .well-tip-card:has(.well-tip-text:not(:empty)) .well-tip-copy { grid-column:2; width:auto; }
+  .well-tip-card:has(.well-tip-text:not(:empty)) .well-tip-button { grid-column:2; justify-self:start; }
+}
