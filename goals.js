@@ -35,14 +35,14 @@
     updateReviewTitle();
     const intro = document.createElement('header');
     intro.className = 'goals-intro';
-    intro.innerHTML = '<div><span class="goals-eyebrow">YOUR DIRECTION</span><h1>목표를 향해, 한 걸음씩</h1><p>기간과 분야를 골라 나에게 중요한 일을 적어보세요.</p></div><div class="goals-progress" aria-live="polite"><strong>0 / 0</strong><span>목표 달성</span><div class="goals-progress-track"><i></i></div></div>';
+    intro.innerHTML = '<div><h1>목표</h1></div><div class="goals-progress" aria-live="polite"><strong>0 / 0</strong><span>목표 달성</span><div class="goals-progress-track"><i></i></div></div>';
     panel.prepend(intro);
     function updateProgress() {
       const inputs = [...fields.querySelectorAll('[data-goal-area]')];
       const written = inputs.filter(input => input.value.trim());
       const done = written.filter(input => fields.querySelector(`[data-goal-check="${input.dataset.goalArea}"]`)?.checked).length;
       intro.querySelector('strong').textContent = `${done} / ${written.length}`;
-      intro.querySelector('.goals-progress span').textContent = written.length ? '이 기간의 목표 달성' : '목표를 적으면 진행률이 보여요';
+      intro.querySelector('.goals-progress span').textContent = '목표 달성';
       intro.querySelector('.goals-progress-track i').style.width = `${written.length ? done / written.length * 100 : 0}%`;
     }
     fields.addEventListener('input', updateProgress);

@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="goals.css?v=16">
   <link rel="stylesheet" href="wellness.css?v=16">
   <link rel="stylesheet" href="integration.css?v=16">
+  <link rel="stylesheet" href="design-system.css?v=17">
 </head>
 <body spellcheck="false" class="web-locked">
 
@@ -118,7 +119,7 @@
           <div id="goalAreaFields"></div>
           <div class="okr-field">
             <label class="okr-label">키워드</label>
-            <input class="okr-input" id="okrKeyword" placeholder="이 기간을 관통하는 한 단어" type="text">
+            <input class="okr-input" id="okrKeyword" placeholder="키워드 입력" type="text">
           </div>
         </div>
       </div>
@@ -129,12 +130,12 @@
     <main class="main-content">
 
       <nav class="view-tabs" aria-label="메인 화면">
-        <button class="view-tab active" data-view="tracker">체커보드</button>
-        <button class="view-tab" data-view="goals">목표</button>
-        <button class="view-tab" data-view="review">대시보드</button>
-        <button class="view-tab" data-view="wellness">웰니스</button>
-        <button class="view-tab" data-view="diary">일기</button>
-        <button class="view-tab" data-view="finance">가계부</button>
+        <button class="view-tab active" data-view="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>체커보드</span></button>
+        <button class="view-tab" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>목표</span></button>
+        <button class="view-tab" data-view="review"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg><span>대시보드</span></button>
+        <button class="view-tab" data-view="wellness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10a4.2 4.2 0 0 1 8-1.8A4.2 4.2 0 0 1 20 10c0 5.2-8 10-8 10Z"/></svg><span>웰니스</span></button>
+        <button class="view-tab" data-view="diary"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>일기</span></button>
+        <button class="view-tab" data-view="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M5 6V4h13"/></svg><span>가계부</span></button>
       </nav>
 
       <section class="main-view goals-view" id="goalsView"></section>
@@ -256,15 +257,15 @@
       </section>
 
       <section class="main-view finance-view" id="financeView">
-        <div class="finance-toolbar"><div><span class="review-eyebrow">MONEY JOURNAL</span><h1 class="review-title">가계부</h1><p class="feature-help">들어온 돈, 쓴 돈, 미래에 모은 돈.</p></div><button id="financeCreate" class="add-btn" type="button">+ 만들기</button></div>
+        <div class="finance-toolbar"><div><h1 class="review-title">가계부</h1></div><button id="financeCreate" class="add-btn" type="button">+ 만들기</button></div>
         <div class="finance-scroll">
           <div class="finance-filter"><button id="financePrevMonth" class="nav-btn" aria-label="이전 가계부 월">←</button><input type="month" id="financeMonth" aria-label="가계부 월"><button id="financeNextMonth" class="nav-btn" aria-label="다음 가계부 월">→</button><button id="financeCurrentMonth" class="today-btn">이번 달</button><button id="financeAll" class="today-btn">전체 내역</button></div>
           <div class="finance-summary" id="financeSummary"></div>
+          <article class="review-panel finance-transactions"><div class="review-panel-header"><div><h2 id="financeListTitle">이번 달 내역</h2></div><button id="financeTrash" class="today-btn">휴지통</button></div><div id="financeList"></div></article>
           <div class="finance-filter"><label for="financeCategoryWeek">카테고리 집계 주차</label><select id="financeCategoryWeek" aria-label="카테고리 지출 집계 주차"></select></div>
-          <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><span class="review-panel-kicker">WEEKLY CATEGORIES</span><h2>주차별 카테고리 지출</h2></div></div><p class="feature-help">아래 그래프에서 주차를 선택하세요. 월을 걸친 주도 월요일부터 일요일까지 집계합니다.</p><div class="category-spending-summary"><div><span id="financeWeekCategoriesRange"></span><strong id="financeWeekCategoriesTotal">0원</strong></div></div><ul id="financeWeekCategories" class="category-spending-list" aria-label="선택 주 카테고리별 지출"></ul></article>
-          <article class="review-panel finance-chart-panel"><div class="review-panel-header"><div><span class="review-panel-kicker">WEEKLY SPENDING</span><h2>주차별 쓴 돈</h2></div><span class="feature-help">이번 달은 이번 주까지 / 다른 달은 마지막 주까지 8주<br>날짜를 누르면 해당 주의 지출과 카테고리를 볼 수 있어요.</span></div><p class="feature-help">체크한 카테고리만 그래프/주간 합계에 반영해요. 대시보드와 선택을 공유하며 월간 합계/원본 기록은 유지됩니다.</p><div id="financeExpenseFilters" class="expense-category-filters" aria-label="주간 지출 카테고리 선택"></div><div id="financeChart" class="finance-chart" role="group" aria-label="주차별 지출 그래프"></div></article>
+          <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><h2>주차별 카테고리 지출</h2></div></div><p class="feature-help">월요일부터 일요일까지 집계합니다.</p><div class="category-spending-summary"><div><span id="financeWeekCategoriesRange"></span><strong id="financeWeekCategoriesTotal">0원</strong></div></div><ul id="financeWeekCategories" class="category-spending-list" aria-label="선택 주 카테고리별 지출"></ul></article>
+          <article class="review-panel finance-chart-panel"><div class="review-panel-header"><div><h2>주차별 쓴 돈</h2></div><span class="feature-help">최근 8주 / 날짜를 눌러 주간 내역 확인</span></div><p class="feature-help">선택한 카테고리만 주간 그래프와 합계에 반영됩니다.</p><div id="financeExpenseFilters" class="expense-category-filters" aria-label="주간 지출 카테고리 선택"></div><div id="financeChart" class="finance-chart" role="group" aria-label="주차별 지출 그래프"></div></article>
           <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><span class="review-panel-kicker">MONTHLY CATEGORIES</span><h2>카테고리별 쓴 돈</h2></div><span id="financeCategoryMonth" class="feature-help"></span></div><div class="category-spending-summary"><div><span>선택 월 총 지출</span><strong id="financeCategoryTotal">0원</strong></div><span id="financeCategoryCount"></span></div><ul id="financeCategorySpending" class="category-spending-list" aria-label="선택 월 카테고리별 지출"></ul></article>
-          <article class="review-panel"><div class="review-panel-header"><div><span class="review-panel-kicker">TRANSACTIONS</span><h2 id="financeListTitle">이번 달 내역</h2></div><button id="financeTrash" class="today-btn">휴지통</button></div><div id="financeList"></div></article>
           <div class="finance-tools"><button id="financeCategories" class="today-btn">카테고리 관리</button><button id="financeSync" class="today-btn">지금 동기화</button><button id="financeExport" class="today-btn">전체 백업</button><button id="financeImport" class="today-btn">백업 불러오기</button><input id="financeImportFile" type="file" accept="application/json,.json" hidden></div>
           <p class="finance-status" id="financeStatus" role="status">가계부 저장소 확인 중…</p>
           <p class="feature-help">합계 = 수입 − 지출 − 저축/투자. 실제 은행 잔액이 아닌, 입력한 기록의 합계입니다.<br>삭제/수정 이력은 보관됩니다. 오프라인 기록은 연결 후 동기화되며, 브라우저 데이터 삭제 전에는 전체 백업을 보관하세요.</p>
@@ -533,13 +534,14 @@
   <script src="supabase-config.js?v=4"></script>
   <script src="minish-core.js?v=15"></script>
   <script src="platform.js?v=9"></script>
-  <script src="goals.js?v=16"></script>
-  <script src="wellness.js?v=16"></script>
+  <script src="goals.js?v=17"></script>
+  <script src="wellness-tips.js?v=17"></script>
+  <script src="wellness.js?v=17"></script>
   <script src="renderer.js?v=16"></script>
   <script src="health.js?v=15"></script>
   <script src="finance.js?v=16"></script>
   <script src="dictionary-search.js?v=15"></script>
   <script src="dictionary.js?v=15"></script>
-  <script src="integration.js?v=16"></script>
+  <script src="integration.js?v=17"></script>
 </body>
 </html>
