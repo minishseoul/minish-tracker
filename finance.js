@@ -11,6 +11,21 @@
   let currentStatus='가계부 저장소 확인 중…'
   let chartWeeks=[],selectedSpendingWeek=null
   let searchText=''
+  function orderedCategories() {
+    const order=Array.isArray(data.financeCategoryOrder)?data.financeCategoryOrder:[]
+    const positions=new Map(order.map((id,index)=>[id,index]))
+    return [...state.categories].sort((a,b)=>(positions.get(a.id)??Number.MAX_SAFE_INTEGER)-(positions.get(b.id)??Number.MAX_SAFE_INTEGER)||a.name.localeCompare(b.name))
+  }
+  function moveCategory(id,target,before=true) {
+    const list=orderedCategories().map(category=>category.id),from=list.indexOf(id),to=list.indexOf(target)
+    if(from<0||to<0||from===to)return
+    list.splice(from,1)
+    list.splice(list.indexOf(target)+(before?0:1),0,id)
+    data.financeCategoryOrder=list
+    render();renderCategories()
+    $('financeCategoryMessage').textContent='순서 저장 중'
+    save().then(result=>{$('financeCategoryMessage').textContent=result?.ok?'순서 저장됨':'저장하지 못했어요. 다시 시도 중입니다.'})
+  }
   function status(message,error=false){currentStatus=message;$('financeStatus').textContent=message;$('financeStatus').classList.toggle('error',error)}
   function dashboardSnapshot(month) {
     if(!ready||!/^[0-9]{4}-[0-9]{2}$/.test(month||''))return {ready:false}
@@ -29,7 +44,18 @@
     target.innerHTML=`<h3>주차별 쓴 돈</h3><p class="feature-help">체크한 카테고리만 그래프에 반영 / 최근 8주</p><div class="expense-category-filters">${ids.map((id,i)=>`<label><input type="checkbox" data-expense-category="${escape(id)}" ${selection[id]===false?'':'checked'}><span>${escape(names.get(id)||'카테고리 없음')}</span></label>`).join('')||'<span class="feature-help">지출 카테고리가 없어요.</span>'}</div><p class="weekly-expense-total" aria-live="polite">선택 주 ${money(current.amount)}${excluded?` / ${excluded}개 카테고리 제외`:''}</p><svg class="spending-line-chart" viewBox="0 0 360 160" role="img" aria-label="선택 카테고리 주간 지출: ${weeks.map(w=>`${w.from} ${money(w.amount)}`).join(', ')}"><line x1="48" y1="130" x2="342" y2="130" class="spending-grid-line"/><text x="2" y="24" class="spending-axis">${Math.max(...weeks.map(w=>w.amount)).toLocaleString('ko-KR')}</text><text x="28" y="133" class="spending-axis">0</text><polyline class="spending-line" points="${weeks.map((w,i)=>`${x(i)},${y(w.amount)}`).join(' ')}"/>${weeks.map((w,i)=>`<circle class="spending-point" cx="${x(i)}" cy="${y(w.amount)}" r="4"><title>${w.from} ~ ${w.to}: ${money(w.amount)}</title></circle><text x="${x(i)}" y="153" text-anchor="middle" class="spending-axis">${w.from.slice(5).replace('-','/')}</text>`).join('')}</svg><p class="feature-help">${current.from} ~ ${current.to} / 원 / 월간 합계와 원본 기록은 바뀌지 않아요.</p>`
   }
   function filteredWeeklyEntries() {return state.entries.filter(entry=>data.dashboardExpenseCategories?.[entry.categoryId]!==false)}
-  window.MinishFinance={getDashboardSnapshot:dashboardSnapshot,renderWeeklyDashboard,refreshWeeklyFilters:renderSpendingChart}
+  window.MinishFinance={getDashboardSnapshot:dashboardSnapshot,renderWeeklyDashboard,refreshWeeklyFilters:renderSpendingChart,
+    applyTrackerSettings(){if(ready)render()},
+    async syncForWeeklyReview(){
+      for(let i=0;i<60&&(!ready||syncRunning);i++)await new Promise(resolve=>setTimeout(resolve,500))
+      if(!ready||syncRunning)throw Error('가계부 동기화 준비가 지연되고 있습니다.')
+      if(!await sync())throw Error('가계부 최신 기록을 확인하지 못했습니다.')
+    },
+    weeklyReviewData(from,to){
+      const rows=state.entries.filter(entry=>!entry.deleted&&entry.date>=from&&entry.date<=to)
+      const report=C.spendingCategories(rows,state.categories,null,{from,to})
+      return {totals:C.totals(rows),expenseCategories:report.rows.map(row=>({name:row.name,amount:row.amount,count:row.count}))}
+    }}
 
   function database() {
     if(dbPromise)return dbPromise
@@ -129,8 +155,8 @@
       }
       await reload()
       const pending=events.filter(e=>!remote.has(e.id)&&!missingCloud.some(x=>x.id===e.id)).length
-      if(pending){status('새 기록 저장됨 / 동기화 대기');queueSync()}
-      else status(`가계부 동기화 완료 / ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`)
+      if(pending){status('새 기록 저장됨 / 동기화 대기');queueSync();return false}
+      else {status(`가계부 동기화 완료 / ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}`);return true}
     }catch(error){status(error.message||'동기화 실패 / 기기 기록은 유지됩니다.',true);throw error}
     finally{syncRunning=false}
   }
@@ -178,6 +204,7 @@
     $('financeCategorySpending').innerHTML=report.rows.length?report.rows.map(row=>`<li class="category-spending-row"><div class="category-spending-heading"><span class="category-spending-name" title="${escape(row.name)}">${escape(row.name)}</span><strong>${money(row.amount)}</strong></div><div class="category-spending-meta"><span>${row.count}건</span><span>${row.pct.toFixed(1)}%</span></div><div class="category-spending-track" aria-hidden="true"><div style="width:${row.pct}%"></div></div></li>`).join(''):'<li class="review-empty">이 달에는 기록된 지출이 없어요.</li>'
   }
   function render() {
+    state.categories=orderedCategories()
     const month=$('financeMonth').value
     const entries=state.entries.filter(e=>showAll||e.date.startsWith(month))
     const sums=C.totals(entries)
@@ -212,7 +239,7 @@
   function renderCategories(selected='') {
     $('financeCategory').innerHTML='<option value="">카테고리 선택</option>'+state.categories.map(c=>`<option value="${c.id}">${escape(c.name)}</option>`).join('')
     $('financeCategory').value=selected
-    $('financeCategoryList').innerHTML=state.categories.map(c=>`<div class="finance-inline-category"><input class="modal-input" maxlength="40" data-category-name="${c.id}" aria-label="${escape(c.name)} 이름" value="${escape(c.name)}"><button class="today-btn" data-category-rename="${c.id}">이름 저장</button></div>`).join('')
+    $('financeCategoryList').innerHTML=orderedCategories().map((c,index,all)=>`<div class="finance-inline-category finance-category-sort-row" data-category-id="${c.id}"><button type="button" class="finance-drag-handle" data-category-drag="${c.id}" aria-label="${escape(c.name)} 순서 끌어서 변경" title="끌어서 순서 변경">⠿</button><input class="modal-input" maxlength="40" data-category-name="${c.id}" aria-label="${escape(c.name)} 이름" value="${escape(c.name)}"><div class="finance-category-move"><button type="button" data-category-up="${c.id}" aria-label="${escape(c.name)} 위로" ${index===0?'disabled':''}>↑</button><button type="button" data-category-down="${c.id}" aria-label="${escape(c.name)} 아래로" ${index===all.length-1?'disabled':''}>↓</button></div><button class="today-btn" data-category-rename="${c.id}">저장</button></div>`).join('')
   }
   function valueOf(entry){return {type:entry.type,date:entry.date,categoryId:entry.categoryId,note:entry.note,amount:entry.amount}}
   function openForm(entry=null) {
@@ -244,6 +271,37 @@
     link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
   }
   async function init() {
+    const categoryList=$('financeCategoryList')
+    let dragging=null
+    categoryList.addEventListener('pointerdown',event=>{
+      const handle=event.target.closest('[data-category-drag]')
+      if(!handle||event.button!==0)return
+      dragging={id:handle.dataset.categoryDrag,target:null,before:true,pointerId:event.pointerId}
+      handle.setPointerCapture(event.pointerId)
+      handle.closest('.finance-category-sort-row').classList.add('dragging')
+      event.preventDefault()
+    })
+    categoryList.addEventListener('pointermove',event=>{
+      if(!dragging||dragging.pointerId!==event.pointerId)return
+      const row=document.elementFromPoint(event.clientX,event.clientY)?.closest('.finance-category-sort-row')
+      categoryList.querySelectorAll('.drop-before,.drop-after').forEach(item=>item.classList.remove('drop-before','drop-after'))
+      dragging.target=row?.dataset.categoryId||null
+      if(row&&dragging.target!==dragging.id){dragging.before=event.clientY<row.getBoundingClientRect().top+row.offsetHeight/2;row.classList.add(dragging.before?'drop-before':'drop-after')}
+    })
+    function finishDrag(event,cancelled=false) {
+      if(!dragging||dragging.pointerId!==event.pointerId)return
+      const {id,target,before}=dragging;dragging=null
+      categoryList.querySelectorAll('.dragging,.drop-before,.drop-after').forEach(item=>item.classList.remove('dragging','drop-before','drop-after'))
+      if(!cancelled&&target)moveCategory(id,target,before)
+    }
+    categoryList.addEventListener('pointerup',event=>finishDrag(event))
+    categoryList.addEventListener('pointercancel',event=>finishDrag(event,true))
+    categoryList.addEventListener('click',event=>{
+      const up=event.target.closest('[data-category-up]'),down=event.target.closest('[data-category-down]')
+      if(!up&&!down)return
+      const list=orderedCategories().map(c=>c.id),id=(up||down).dataset[up?'categoryUp':'categoryDown'],index=list.indexOf(id),target=list[index+(up?-1:1)]
+      if(target)moveCategory(id,target,Boolean(up))
+    })
     const search=document.createElement('div')
     search.className='finance-search'
     search.innerHTML='<input id="financeSearch" type="search" placeholder="전체 내역 검색" aria-label="가계부 전체 내역 검색" autocomplete="off"><button type="button" id="financeSearchClear">지우기</button>'

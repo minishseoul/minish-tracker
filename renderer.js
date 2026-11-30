@@ -288,6 +288,10 @@ function renderReview() {
 
   document.getElementById('reviewWeekTitle').textContent = `${weekInfo.year}년 ${weekInfo.week}주차 대시보드`
   document.getElementById('reviewWeekRange').textContent = `${formatWeekRange(dates)} / 목표와 루틴, 지출을 한눈에`
+  const weeklyReview=data.weeklyAIReviews?.[getViewedWeekKey()]
+  document.getElementById('weeklyAiTitle').textContent=`${String(dates[6].getMonth()+1).padStart(2,'0')}/${String(dates[6].getDate()).padStart(2,'0')}(${DAY_KO[dates[6].getDay()]}), 이번 주의 회고`
+  document.getElementById('weeklyAiText').textContent=weeklyReview?.text||'아직 생성된 회고가 없어요.'
+  document.getElementById('weeklyAiMeta').textContent=weeklyReview?.text?'체커보드, 웰니스, 가계부 기록을 바탕으로 작성':'일요일 오후 10시에 PC에서 생성'
   renderGoalDashboard()
 
   const goalAreas=data.okr[getViewedWeekKey()]?.areas||{},goals=MinishCore.AREAS.map(area=>goalAreas[area]).filter(goal=>goal?.text?.trim())
@@ -1496,6 +1500,7 @@ async function save() {
     const mealState = document.getElementById('mealSaveState')
     if (mealState) mealState.textContent = '저장됨'
   }
+  return result
 }
 
 // ─── Event Wiring ────────────────────────────────────────────────
@@ -1714,6 +1719,7 @@ function wire() {
     if (!event.detail || typeof event.detail !== 'object') return
     data = { ...data, ...event.detail }
     normalizeDataShape()
+    window.MinishFinance?.applyTrackerSettings()
     renderPhoto()
     renderOKR()
     renderGrid()

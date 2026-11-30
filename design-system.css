@@ -242,3 +242,18 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
   .well-meal { scroll-snap-align:start; }
   .well-meal-choice { flex-direction:row; min-height:38px; font-size:11px; }
 }
+.finance-scroll > .finance-tools { margin:0 0 18px; }
+.finance-category-sort-row { position:relative; gap:6px; }
+.finance-category-sort-row.dragging { opacity:.45; }
+.finance-category-sort-row.drop-before::before,.finance-category-sort-row.drop-after::after { content:''; position:absolute; left:0; right:0; height:3px; border-radius:3px; background:#4f80db; }
+.finance-category-sort-row.drop-before::before { top:-5px; }.finance-category-sort-row.drop-after::after { bottom:-5px; }
+.finance-drag-handle,.finance-category-move button { flex:none; min-width:32px; min-height:40px; border:0; border-radius:8px; background:#edf3fb; color:#6a82a3; cursor:pointer; }
+.finance-drag-handle { font-size:22px; cursor:grab; touch-action:none; user-select:none; }
+.finance-drag-handle:active { cursor:grabbing; }
+.finance-category-move { display:flex; flex-direction:column; gap:2px; }
+.finance-category-move button { min-height:19px; font-size:12px; line-height:1; }
+.finance-category-move button:disabled { opacity:.35; cursor:default; }
+.dashboard-ai-review { grid-column:1 / -1; background:linear-gradient(140deg,#f5f8ff,#fff); }
+.weekly-ai-label { color:#6c86b2; font-size:11px; font-weight:700; }
+.weekly-ai-text { margin:12px 0 0; color:#364b69; font-size:13px; line-height:1.9; white-space:pre-line; overflow-wrap:anywhere; }
+.weekly-ai-meta { margin:12px 0 0; color:#8294ac; font-size:10px; }

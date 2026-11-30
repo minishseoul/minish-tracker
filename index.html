@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="goals.css?v=16">
   <link rel="stylesheet" href="wellness.css?v=16">
   <link rel="stylesheet" href="integration.css?v=16">
-  <link rel="stylesheet" href="design-system.css?v=22">
+  <link rel="stylesheet" href="design-system.css?v=23">
 </head>
 <body spellcheck="false" class="web-locked">
 
@@ -224,6 +224,11 @@
               </div>
               <textarea id="weeklyReviewComment" class="weekly-review-comment" maxlength="180" rows="3" placeholder="이번 주에 잘한 점, 다음 주에 이어갈 점을 1~2줄로 남겨보세요."></textarea>
             </article>
+            <article class="review-panel dashboard-panel dashboard-ai-review">
+              <div class="review-panel-header"><div><h2 id="weeklyAiTitle">이번 주의 회고</h2></div><span class="weekly-ai-label">AI 회고</span></div>
+              <p id="weeklyAiText" class="weekly-ai-text">아직 생성된 회고가 없어요.</p>
+              <p id="weeklyAiMeta" class="weekly-ai-meta"></p>
+            </article>
           </div>
         </div>
       </section>
@@ -231,6 +236,7 @@
       <section class="main-view finance-view" id="financeView">
         <div class="finance-toolbar"><div class="finance-heading"><span class="finance-heading-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="17" rx="4"/><path d="M7 9V7a2 2 0 0 1 2-2h14M21 17h3"/></svg></span><h1 class="review-title">가계부</h1></div><button id="financeCreate" class="add-btn" type="button">+ 만들기</button></div>
         <div class="finance-scroll">
+          <div class="finance-tools"><button id="financeCategories" class="today-btn">카테고리 관리</button><button id="financeSync" class="today-btn">지금 동기화</button><button id="financeExport" class="today-btn">전체 백업</button><button id="financeImport" class="today-btn">백업 불러오기</button><input id="financeImportFile" type="file" accept="application/json,.json" hidden></div>
           <div class="finance-filter"><button id="financePrevMonth" class="nav-btn" aria-label="이전 가계부 월">←</button><input type="month" id="financeMonth" aria-label="가계부 월"><button id="financeNextMonth" class="nav-btn" aria-label="다음 가계부 월">→</button><button id="financeCurrentMonth" class="today-btn">이번 달</button><button id="financeAll" class="today-btn">전체 내역</button></div>
           <div class="finance-summary" id="financeSummary"></div>
           <div class="finance-filter"><label for="financeCategoryWeek">카테고리 집계 주차</label><select id="financeCategoryWeek" aria-label="카테고리 지출 집계 주차"></select></div>
@@ -238,7 +244,6 @@
           <article class="review-panel finance-chart-panel"><div class="review-panel-header"><div><h2>주차별 쓴 돈</h2></div><span class="feature-help">최근 8주 / 날짜를 눌러 주간 내역 확인</span></div><p class="feature-help">선택한 카테고리만 주간 그래프와 합계에 반영됩니다.</p><div id="financeExpenseFilters" class="expense-category-filters" aria-label="주간 지출 카테고리 선택"></div><div id="financeChart" class="finance-chart" role="group" aria-label="주차별 지출 그래프"></div></article>
           <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><span class="review-panel-kicker">MONTHLY CATEGORIES</span><h2>카테고리별 쓴 돈</h2></div><span id="financeCategoryMonth" class="feature-help"></span></div><div class="category-spending-summary"><div><span>선택 월 총 지출</span><strong id="financeCategoryTotal">0원</strong></div><span id="financeCategoryCount"></span></div><ul id="financeCategorySpending" class="category-spending-list" aria-label="선택 월 카테고리별 지출"></ul></article>
           <article class="review-panel finance-transactions"><div class="review-panel-header"><div><h2 id="financeListTitle">이번 달 내역</h2></div><div class="finance-list-actions"><strong id="financeSearchTotal" hidden aria-live="polite"></strong><button id="financeTrash" class="today-btn">휴지통</button></div></div><div id="financeList"></div></article>
-          <div class="finance-tools"><button id="financeCategories" class="today-btn">카테고리 관리</button><button id="financeSync" class="today-btn">지금 동기화</button><button id="financeExport" class="today-btn">전체 백업</button><button id="financeImport" class="today-btn">백업 불러오기</button><input id="financeImportFile" type="file" accept="application/json,.json" hidden></div>
           <p class="finance-status" id="financeStatus" role="status">가계부 저장소 확인 중…</p>
           <p class="feature-help">합계 = 수입 − 지출 − 저축/투자. 실제 은행 잔액이 아닌, 입력한 기록의 합계입니다.<br>삭제/수정 이력은 보관됩니다. 오프라인 기록은 연결 후 동기화되며, 브라우저 데이터 삭제 전에는 전체 백업을 보관하세요.</p>
         </div>
@@ -518,11 +523,12 @@
   <script src="goals.js?v=20"></script>
   <script src="wellness-tips.js?v=18"></script>
   <script src="wellness.js?v=22"></script>
-  <script src="renderer.js?v=21"></script>
+  <script src="renderer.js?v=23"></script>
   <script src="health.js?v=15"></script>
-  <script src="finance.js?v=20"></script>
+  <script src="finance.js?v=23"></script>
   <script src="dictionary-search.js?v=15"></script>
   <script src="dictionary.js?v=15"></script>
   <script src="integration.js?v=17"></script>
+  <script src="weekly-ai.js?v=1"></script>
 </body>
 </html>
