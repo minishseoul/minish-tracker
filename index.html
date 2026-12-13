@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="wellness.css?v=16">
   <link rel="stylesheet" href="integration.css?v=16">
   <link rel="stylesheet" href="design-system.css?v=23">
+  <link rel="stylesheet" href="challenges.css?v=1">
 </head>
 <body spellcheck="false" class="web-locked">
 
@@ -102,6 +103,7 @@
         <button class="view-tab" data-view="review"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg><span>대시보드</span></button>
         <button class="view-tab" data-view="wellness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10a4.2 4.2 0 0 1 8-1.8A4.2 4.2 0 0 1 20 10c0 5.2-8 10-8 10Z"/></svg><span>웰니스</span></button>
         <button class="view-tab" data-view="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M5 6V4h13"/></svg><span>가계부</span></button>
+        <button class="view-tab" data-view="challenge"><span class="challenge-tab-mark" aria-hidden="true">⚑</span><span>챌린지</span></button>
       </nav>
 
       <section class="main-view goals-view" id="goalsView"></section>
@@ -162,6 +164,7 @@
         </div>
       </section>
 
+      <section class="main-view" id="challengeView"><div id="challengeContent"></div></section>
       <section class="main-view review-view" id="reviewView">
         <div class="review-toolbar">
           <div>
@@ -517,13 +520,32 @@
     </div>
   </div>
 
+  <dialog id="challengeEditor" aria-labelledby="challengeEditorTitle">
+    <form>
+      <h2 id="challengeEditorTitle">새 챌린지</h2>
+      <label>챌린지 이름<input id="challengeName" type="text" maxlength="60" placeholder="예: 매일 20분 운동" required autofocus></label>
+      <div class="challenge-form-row">
+        <label>시작일<input id="challengeStart" type="date" min="1900-01-01" max="2099-12-31" required></label>
+        <label>주기<select id="challengeCadence"><option value="daily">매일</option><option value="days">요일 선택</option><option value="weekly">주 N회</option></select></label>
+      </div>
+      <fieldset id="challengeDaySettings" hidden><legend>반복할 요일</legend><div class="challenge-day-settings">
+        <label><input name="challengeDay" type="checkbox" value="0"><span>일</span></label><label><input name="challengeDay" type="checkbox" value="1"><span>월</span></label><label><input name="challengeDay" type="checkbox" value="2"><span>화</span></label><label><input name="challengeDay" type="checkbox" value="3"><span>수</span></label><label><input name="challengeDay" type="checkbox" value="4"><span>목</span></label><label><input name="challengeDay" type="checkbox" value="5"><span>금</span></label><label><input name="challengeDay" type="checkbox" value="6"><span>토</span></label>
+      </div></fieldset>
+      <label id="challengeWeeklySettings" hidden>주간 목표<select id="challengeWeeklyTarget"><option value="1">1회</option><option value="2">2회</option><option value="3" selected>3회</option><option value="4">4회</option><option value="5">5회</option><option value="6">6회</option><option value="7">7회</option></select></label>
+      <label>챌린지 기간 <span class="challenge-optional">(선택)</span><input id="challengeDuration" type="number" inputmode="numeric" min="1" max="9999" step="1" placeholder="예: 100일" aria-describedby="challengeDurationHint"><small id="challengeDurationHint">시작일을 1일차로 계산해요.</small></label>
+      <p id="challengeEditorError" role="alert"></p>
+      <div class="challenge-form-actions"><button id="challengeCancel" class="modal-btn cancel" type="button">취소</button><button class="modal-btn confirm" type="submit">저장</button></div>
+    </form>
+  </dialog>
   <script src="supabase-config.js?v=4"></script>
   <script src="minish-core.js?v=20"></script>
-  <script src="platform.js?v=9"></script>
+  <script src="platform.js?v=24"></script>
   <script src="goals.js?v=20"></script>
   <script src="wellness-tips.js?v=18"></script>
   <script src="wellness.js?v=22"></script>
-  <script src="renderer.js?v=23"></script>
+  <script src="renderer.js?v=24"></script>
+  <script src="challenge-calendar.js?v=1"></script>
+  <script src="challenges.js?v=1"></script>
   <script src="health.js?v=15"></script>
   <script src="finance.js?v=23"></script>
   <script src="dictionary-search.js?v=15"></script>

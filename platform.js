@@ -284,6 +284,7 @@
         Object.keys(localData.okr || {}).length ||
         Object.keys(localData.weeklyReviews || {}).length ||
         Object.keys(localData.weeklyTargets || {}).length ||
+        Object.keys(localData.challengeProjects || {}).length ||
         Object.keys(localData.dailyQuotes || {}).length ||
         localData.quoteHistory?.length || localData.photo
       )
