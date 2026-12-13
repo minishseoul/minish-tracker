@@ -5,6 +5,9 @@
 .challenge-head h1,.challenge-detail-name h1 { margin:0; font-size:27px; letter-spacing:-.04em; line-height:1.2; }
 .challenge-head .add-btn { flex:none; min-height:40px; }
 .challenge-list { display:grid; gap:12px; }
+.challenge-list-modes { display:flex; gap:4px; margin:0 0 14px; }
+.challenge-list-modes button { min-height:38px; padding:0 12px; border:1px solid transparent; border-radius:10px; background:transparent; color:#607897; font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+.challenge-list-modes button[aria-pressed=true] { background:#eaf2ff; border-color:#d5e4fa; color:#285eb2; }
 .challenge-card,.challenge-empty,.challenge-detail-head,.challenge-calendar {
   border:1px solid #dfe8f4; border-radius:18px; background:#fff;
   box-shadow:0 4px 16px #25456908;
@@ -60,11 +63,13 @@
 .challenge-day-symbol { width:18px; height:18px; display:grid; place-items:center; border:1px solid #bccde3; border-radius:5px; color:#fff; font-size:13px; line-height:1; }
 .challenge-day.checked .challenge-day-symbol { background:#396fd1; border-color:#396fd1; }
 .challenge-day:disabled .challenge-day-symbol { visibility:hidden; }
+.challenge-day.checked:disabled { background:#e8f1ff; opacity:1; }
+.challenge-day.checked:disabled .challenge-day-symbol { visibility:visible; }
 .challenge-day.off-plan:not(.checked) .challenge-day-symbol { border-style:dashed; }
 .challenge-holiday { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:9px; font-weight:600; }
 .challenge-calendar-foot { display:flex; flex-wrap:wrap; gap:5px 12px; margin-top:12px; color:#607897; font-size:12px; }
-#challengeEditor { width:min(440px, calc(100% - 24px)); max-height:calc(100dvh - 24px); padding:22px; border:1px solid #dce7f5; border-radius:18px; color:var(--ui-ink); box-shadow:0 18px 50px #17366133; }
-#challengeEditor::backdrop { background:#20365564; }
+#challengeEditor,#challengeDeleteDialog { width:min(440px, calc(100% - 24px)); max-height:calc(100dvh - 24px); padding:22px; border:1px solid #dce7f5; border-radius:18px; color:var(--ui-ink); box-shadow:0 18px 50px #17366133; }
+#challengeEditor::backdrop,#challengeDeleteDialog::backdrop { background:#20365564; }
 #challengeEditor form { display:grid; gap:14px; }
 #challengeEditor h2 { margin:0 0 2px; font-size:21px; }
 #challengeEditor label,#challengeEditor legend { color:#485f80; font-size:13px; font-weight:650; }
@@ -86,6 +91,17 @@
 #challengeEditorError { margin:0; color:#b54153; font-size:12px; }
 #challengeEditorError:empty { display:none; }
 .challenge-form-actions { display:flex; justify-content:flex-end; gap:8px; }
+.challenge-icon-options { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px; margin:5px 0 8px; }
+.challenge-icon-options button { display:grid; place-items:center; min-height:36px; padding:0; border:1px solid #e0eaf7; border-radius:8px; background:#f9fbff; font:inherit; font-size:16px; cursor:pointer; }
+.challenge-icon-options button[aria-pressed=true] { border-color:#8db0e9; background:#e9f2ff; }
+#challengeEditor .challenge-custom-icon { display:flex; gap:8px; align-items:center; }
+#challengeEditor .challenge-custom-icon input { width:110px; min-height:34px; margin:0; }
+.challenge-manage { margin-right:auto; display:flex; gap:2px; align-items:center; }
+.challenge-manage[hidden] { display:none; }
+.challenge-manage button { border:0; background:transparent; min-height:42px; padding:0 6px; white-space:nowrap; color:#355d91; cursor:pointer; font:inherit; font-size:12px; font-weight:650; }
+#challengeDelete { color:#b44153; }
+.challenge-delete-content h2 { font-size:19px; margin:0; }
+.challenge-delete-content p { color:#586f90; font-size:13px; margin:10px 0 18px; }
 @media(max-width:760px) {
   .challenge-tab-mark { width:19px; height:19px; font-size:20px; }
   .challenge-head { margin-bottom:12px; }

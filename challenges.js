@@ -3,6 +3,7 @@
   const view = document.getElementById('challengeView')
   const content = document.getElementById('challengeContent')
   const dialog = document.getElementById('challengeEditor')
+  const deleteDialog = document.getElementById('challengeDeleteDialog')
   const form = dialog.querySelector('form')
   const $ = id => document.getElementById(id)
   const escape = value => String(value ?? '').replace(/[&<>"']/g, letter =>
@@ -12,8 +13,18 @@
   let draftId = null
   let opener = null
   let renderedDay = ''
+  let listMode = 'active'
+  const modes = {active:'챌린지', archived:'보관함', deleted:'휴지통'}
+  const emptyMessages = {active:'아직 챌린지가 없어요.', archived:'보관한 챌린지가 없어요.', deleted:'휴지통이 비어 있어요.'}
+  const icons = ['⚑', '💪', '🏃', '📚', '🎵', '🧘', '🌱', '🔥']
+  const graphemes = new Intl.Segmenter('ko', {granularity:'grapheme'})
 
   function projects() { return data.challengeProjects || {} }
+  function projectStatus(project) { return project.status || 'active' }
+  function projectIcon(project) { return escape(project.icon || icons[0]) }
+  function validIcon(icon) {
+    return icon === icons[0] || ([...graphemes.segment(icon)].length === 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(icon))
+  }
   function completedDays(project) {
     return Object.entries(project.checks || {}).filter(([key, done]) =>
       done === true && calendar.inPeriod(project, key) && key <= calendar.today()).length
@@ -25,18 +36,22 @@
     return `<span class="challenge-progress"><span class="challenge-progress-top"><strong>${time.elapsed} / ${project.durationDays}일 경과</strong><span class="challenge-countdown">${time.status}</span></span><progress max="${project.durationDays}" value="${time.elapsed}" aria-label="기간 진행률 ${time.percent}%"></progress><span class="challenge-check-count">완료 ${completed}일</span></span>`
   }
   function projectList() {
-    const items = Object.entries(projects()).sort(([, a], [, b]) => b.createdAt - a.createdAt)
+    const items = Object.entries(projects()).filter(([, project]) => projectStatus(project) === listMode)
+      .sort(([, a], [, b]) => b.createdAt - a.createdAt)
+    const modeButtons = Object.entries(modes).map(([mode, label]) => `<button type="button" data-challenge-mode="${mode}" aria-pressed="${listMode === mode}">${label}</button>`).join('')
     content.innerHTML = `<header class="challenge-head"><h1>챌린지</h1><button class="add-btn" type="button" data-challenge-action="new">+ 챌린지 추가</button></header>
+      <div class="challenge-list-modes" role="group" aria-label="챌린지 목록 구분">${modeButtons}</div>
       <div class="challenge-list">${items.length ? items.map(([id, project]) => {
-        const todayDone = project.checks?.[calendar.today()] === true
-        return `<button class="challenge-card" type="button" data-challenge-open="${escape(id)}"><span class="challenge-mark" aria-hidden="true">⚑</span><span class="challenge-card-body"><strong>${escape(project.name)}</strong><span class="challenge-card-meta">${calendar.cadenceLabel(project)}${todayDone ? ' / 오늘 완료' : ''}</span>${progress(project)}</span><span class="challenge-arrow" aria-hidden="true">›</span></button>`
-      }).join('') : '<div class="challenge-empty"><span class="challenge-mark" aria-hidden="true">⚑</span><strong>아직 챌린지가 없어요.</strong><span>직접 만들고 달력에 완료한 날을 체크해 보세요.</span></div>'}</div>`
+        const today = calendar.today()
+        const todayDone = calendar.inPeriod(project, today) && project.checks?.[today] === true
+        return `<button class="challenge-card" type="button" data-challenge-open="${escape(id)}"><span class="challenge-mark" aria-hidden="true">${projectIcon(project)}</span><span class="challenge-card-body"><strong>${escape(project.name)}</strong><span class="challenge-card-meta">${calendar.cadenceLabel(project)}${todayDone ? ' / 오늘 완료' : ''}</span>${progress(project)}</span><span class="challenge-arrow" aria-hidden="true">›</span></button>`
+      }).join('') : `<div class="challenge-empty"><span class="challenge-mark" aria-hidden="true">⚑</span><strong>${emptyMessages[listMode]}</strong>${listMode === 'active' ? '<span>직접 만들고 달력에 완료한 날을 체크해 보세요.</span>' : ''}</div>`}</div>`
   }
   function dateCell(day, project, today) {
     if (!day) return '<span class="challenge-blank" aria-hidden="true"></span>'
     const inPeriod = calendar.inPeriod(project, day.key)
     const checked = inPeriod && project.checks?.[day.key] === true
-    const locked = !inPeriod || day.key > today
+    const locked = projectStatus(project) !== 'active' || !inPeriod || day.key > today
     const active = calendar.planned(project, day.key)
     const labels = [`${day.key.replaceAll('-', '.')} ${calendar.weekdays[day.weekday]}요일`]
     if (day.holiday) labels.push(day.holiday)
@@ -54,10 +69,11 @@
     const monthLabel = `${year}년 ${month}월`
     const end = calendar.endDate(project)
     const period = end ? `${project.startDate.replaceAll('-', '.')} ~ ${end.replaceAll('-', '.')}` : `${project.startDate.replaceAll('-', '.')} 시작`
-    content.innerHTML = `<button class="challenge-back" type="button" data-challenge-action="list">‹ 챌린지 목록</button>
-      <header class="challenge-detail-head"><span class="challenge-mark" aria-hidden="true">⚑</span><div class="challenge-detail-name"><h1>${escape(project.name)}</h1><p>${calendar.cadenceLabel(project)} <span>/</span> ${period}</p></div><button class="today-btn" type="button" data-challenge-action="edit">설정</button>${progress(project)}${week.target ? `<p class="challenge-week-progress">이번 주 ${week.done} / ${week.target}일</p>` : ''}</header>
+    const status = projectStatus(project)
+    content.innerHTML = `<button class="challenge-back" type="button" data-challenge-action="list">‹ ${listMode === 'active' ? '챌린지 목록' : modes[listMode]}</button>
+      <header class="challenge-detail-head"><span class="challenge-mark" aria-hidden="true">${projectIcon(project)}</span><div class="challenge-detail-name"><h1>${escape(project.name)}</h1><p>${calendar.cadenceLabel(project)} <span>/</span> ${period}</p></div>${status === 'deleted' ? '<button class="today-btn" type="button" data-challenge-action="restore">복원</button>' : '<button class="today-btn" type="button" data-challenge-action="edit">설정</button>'}${progress(project)}${week.target ? `<p class="challenge-week-progress">이번 주 ${week.done} / ${week.target}일</p>` : ''}</header>
       <section class="challenge-calendar" aria-label="챌린지 달력"><div class="challenge-calendar-head"><h2>${monthLabel}</h2><div class="challenge-month-nav"><button type="button" class="nav-btn" data-challenge-action="prev" aria-label="이전 달">‹</button><button type="button" class="today-btn" data-challenge-action="today">오늘</button><button type="button" class="nav-btn" data-challenge-action="next" aria-label="다음 달">›</button></div></div>
-      <div class="challenge-calendar-grid" role="group" aria-label="${monthLabel} 날짜">${calendar.weekdays.map(day => `<span class="challenge-weekday">${day}</span>`).join('')}${calendar.calendar(year, month).map(day => dateCell(day, project, today)).join('')}</div><div class="challenge-calendar-foot"><span>날짜를 눌러 완료를 기록하거나 취소할 수 있어요.</span>${[2026, 2027].includes(year) ? '' : '<span>공휴일 자료는 2026~2027년을 표시해요.</span>'}</div></section>`
+      <div class="challenge-calendar-grid" role="group" aria-label="${monthLabel} 날짜">${calendar.weekdays.map(day => `<span class="challenge-weekday">${day}</span>`).join('')}${calendar.calendar(year, month).map(day => dateCell(day, project, today)).join('')}</div><div class="challenge-calendar-foot"><span>${status === 'active' ? '날짜를 눌러 완료를 기록하거나 취소할 수 있어요.' : status === 'archived' ? '보관한 기록을 보고 있어요.' : '휴지통의 기록을 보고 있어요.'}</span>${[2026, 2027].includes(year) ? '' : '<span>공휴일 자료는 2026~2027년을 표시해요.</span>'}</div></section>`
   }
   function render() {
     renderedDay = calendar.today()
@@ -84,6 +100,12 @@
       ? calendar.endDate({startDate, durationDays}) : ''
     $('challengeDurationHint').textContent = end ? `종료일 ${end.replaceAll('-', '.')}` : '시작일을 1일차로 계산해요.'
   }
+  function updateIcons() {
+    const current = $('challengeIcon').value.trim() || icons[0]
+    $('challengeIcons').querySelectorAll('button').forEach((button, index) => {
+      button.setAttribute('aria-pressed', String(icons[index] === current))
+    })
+  }
   function openEditor(id, button) {
     const project = id ? projects()[id] : null
     draftId = id
@@ -91,6 +113,9 @@
     form.reset()
     $('challengeEditorTitle').textContent = project ? '챌린지 설정' : '새 챌린지'
     $('challengeName').value = project?.name || ''
+    $('challengeIcon').value = project?.icon || ''
+    $('challengeManage').hidden = !project
+    $('challengeArchive').textContent = projectStatus(project || {}) === 'archived' ? '보관 해제' : '보관'
     $('challengeStart').value = project?.startDate || calendar.today()
     $('challengeCadence').value = project?.cadence || 'daily'
     $('challengeWeeklyTarget').value = project?.target || 3
@@ -100,11 +125,13 @@
     $('challengeEditorError').textContent = ''
     setEditorCadence()
     updateEditorEnd()
+    updateIcons()
     dialog.showModal()
   }
   form.addEventListener('submit', event => {
     event.preventDefault()
     const name = $('challengeName').value.trim()
+    const icon = $('challengeIcon').value.trim()
     const startDate = $('challengeStart').value
     const cadence = $('challengeCadence').value
     const days = [...form.querySelectorAll('[name="challengeDay"]:checked')].map(input => Number(input.value))
@@ -116,11 +143,16 @@
       $('challengeEditorError').textContent = '요일을 하나 이상 선택해 주세요.'
       return
     }
+    if (icon && !validIcon(icon)) {
+      $('challengeEditorError').textContent = '카드에 넣을 이모지 한 개를 입력해 주세요.'
+      $('challengeIcon').focus()
+      return
+    }
     const id = draftId || crypto.randomUUID()
     const original = projects()[id]
     data.challengeProjects ||= {}
     data.challengeProjects[id] = {
-      ...original, name, startDate, cadence, days,
+      ...original, name, icon, startDate, cadence, days,
       target:Number($('challengeWeeklyTarget').value),
       durationDays:Number($('challengeDuration').value) || 0,
       createdAt:original?.createdAt || Date.now()
@@ -128,7 +160,37 @@
     save()
     dialog.close()
     if (original) render()
-    else navigate(id)
+    else { listMode = 'active'; navigate(id) }
+  })
+  const iconNames = ['기본 깃발', '힘', '달리기', '책', '음표', '명상', '새싹', '불꽃']
+  $('challengeIcons').innerHTML = icons.map((icon, index) => `<button type="button" data-challenge-icon="${index}" aria-label="${iconNames[index]}" aria-pressed="false">${icon}</button>`).join('')
+  $('challengeIcons').addEventListener('click', event => {
+    const index = event.target.closest('[data-challenge-icon]')?.dataset.challengeIcon
+    if (index === undefined) return
+    $('challengeIcon').value = index === '0' ? '' : icons[index]
+    updateIcons()
+  })
+  $('challengeIcon').addEventListener('input', updateIcons)
+  function changeStatus(id, status) {
+    const project = projects()[id]
+    if (!project) return
+    const previous = projectStatus(project)
+    if (status === 'deleted') project.statusBeforeDelete = previous
+    project.status = status
+    save()
+    if (dialog.open) dialog.close()
+    listMode = status === 'deleted' ? previous : status
+    navigate(null)
+  }
+  $('challengeArchive').addEventListener('click', () => {
+    const project = projects()[draftId]
+    if (project) changeStatus(draftId, projectStatus(project) === 'archived' ? 'active' : 'archived')
+  })
+  $('challengeDelete').addEventListener('click', () => deleteDialog.showModal())
+  $('challengeDeleteCancel').addEventListener('click', () => deleteDialog.close())
+  $('challengeDeleteConfirm').addEventListener('click', () => {
+    deleteDialog.close()
+    changeStatus(draftId, 'deleted')
   })
   $('challengeCadence').addEventListener('change', setEditorCadence)
   $('challengeStart').addEventListener('input', updateEditorEnd)
@@ -138,11 +200,17 @@
   content.addEventListener('click', event => {
     const button = event.target.closest('button')
     if (!button) return
+    if (button.dataset.challengeMode) {
+      listMode = button.dataset.challengeMode
+      render()
+      content.querySelector(`[data-challenge-mode="${listMode}"]`)?.focus({preventScroll:true})
+      return
+    }
     if (button.dataset.challengeOpen) { navigate(button.dataset.challengeOpen); return }
     if (button.dataset.challengeDate) {
       const project = projects()[selected]
       const date = button.dataset.challengeDate
-      if (!project || button.disabled || !calendar.inPeriod(project, date) || date > calendar.today()) return
+      if (!project || projectStatus(project) !== 'active' || button.disabled || !calendar.inPeriod(project, date) || date > calendar.today()) return
       project.checks ||= {}
       project.checks[date] = project.checks[date] !== true
       save()
@@ -154,6 +222,7 @@
       case 'new': openEditor(null, button); break
       case 'edit': openEditor(selected, button); break
       case 'list': navigate(null); break
+      case 'restore': changeStatus(selected, projects()[selected]?.statusBeforeDelete === 'archived' ? 'archived' : 'active'); break
       case 'today':
       case 'prev':
       case 'next': {
