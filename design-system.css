@@ -52,8 +52,6 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
 .well-check { background:#faf8f5; border-color:#eee7df; border-radius:12px; }
 .well-checks { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .well-check.checked { background:#f9eee5; border-color:#dbb69f; color:#894b2e; }
-.well-dot { background:#f4eee9; }
-.well-dot.done { background:#b96f4b; }
 .well-tip-card { display:flex; align-items:center; justify-content:space-between; gap:14px; min-height:48px; margin:2px 0 8px; }
 .well-tip-copy { flex:1; min-width:0; }
 .well-tip-copy:has(.well-tip-text:empty) { display:none; }
@@ -196,13 +194,6 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
 .finance-total.expense .finance-total-mark { background:#fbeef0; color:#c8616d; }
 .finance-total.investment .finance-total-mark { background:#f1eefb; color:#8171b1; }
 .finance-total.net .finance-total-mark { background:#e9f3f1; color:#548d85; }
-.well-date-group { display:flex; align-items:center; gap:12px; min-width:0; }
-.well-date-mark { width:46px; height:46px; display:grid; place-items:center; flex:none; border-radius:16px; background:#f8e9d9; color:#b9784f; }
-.well-date-mark svg { width:29px; height:29px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; }
-.well-progress { background:linear-gradient(125deg,#fff9f1,#fff); border-color:#f0dfcf; }
-.well-dots { gap:7px; }
-.well-dot { border:1px solid #eee3d9; box-sizing:border-box; }
-.well-dot.done { border-color:#b96f4b; box-shadow:0 3px 8px #b96f4b26; }
 .well-check { position:relative; gap:5px; min-height:90px; }
 .well-check .well-check-icon { display:grid; place-items:center; width:38px; height:38px; border-radius:13px; background:#f3e8dc; font-size:20px; line-height:1; }
 .well-check .well-check-label { font-size:13px; line-height:1.3; }
@@ -221,8 +212,6 @@ body[data-active-tab="wellness"] .view-tab.active,body[data-active-tab="diary"] 
   .dashboard-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .dashboard-metric { min-height:100px; }.dashboard-metric.expense { grid-column:1 / -1; }
   .finance-heading-mark { width:38px; height:38px; border-radius:13px; }
-  .well-date-mark { width:38px; height:38px; border-radius:13px; }.well-date-mark svg { width:24px; height:24px; }
-  .well-header h2 { font-size:21px; }.well-date-group { gap:8px; }
   .well-check { min-height:80px; }.well-check .well-check-icon { width:34px; height:34px; }
   .well-tip-card:has(.well-tip-text:not(:empty)) { display:grid; grid-template-columns:30px minmax(0,1fr); gap:8px 10px; }
   .well-tip-card:has(.well-tip-text:not(:empty)) .well-tip-copy { grid-column:2; width:auto; }

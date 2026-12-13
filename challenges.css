@@ -45,6 +45,11 @@
 .challenge-detail-head { display:grid; grid-template-columns:auto minmax(0, 1fr) auto; gap:12px 14px; align-items:center; padding:20px; margin-bottom:16px; background:linear-gradient(125deg,#f0f6ff,#fff 75%); }
 .challenge-detail-name h1 { margin-bottom:5px; overflow-wrap:anywhere; }
 .challenge-detail-name p span { color:#8ca2bc; margin:0 4px; }
+.challenge-detail-head .challenge-note,#challengeEditorNote { display:block; width:100%; box-sizing:border-box; min-width:0; padding:9px 11px; border:1px solid #d6e2f3; border-radius:10px; background:#f9fbff; color:#29405e; font:inherit; font-size:16px; line-height:1.45; resize:vertical; }
+.challenge-note { grid-column:1 / -1; }
+.challenge-note::placeholder,#challengeEditorNote::placeholder { color:#617693; }
+.challenge-note:focus-visible,#challengeEditorNote:focus-visible { outline:2px solid #668fde; outline-offset:1px; }
+#challengeEditorNote { margin-top:6px; }
 .challenge-detail-head > .challenge-progress,.challenge-week-progress { grid-column:1 / -1; }
 .challenge-week-progress { margin:0; font-size:12px; color:#607897; }
 .challenge-calendar { padding:18px; }

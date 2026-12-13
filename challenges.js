@@ -16,6 +16,8 @@
   let deleteId = null
   let opener = null
   let renderedDay = ''
+  let detailLayout = ''
+  let editorNote = ''
   let listMode = 'active'
   const modes = {active:'챌린지', archived:'보관함', deleted:'휴지통'}
   const emptyMessages = {active:'아직 챌린지가 없어요.', archived:'보관한 챌린지가 없어요.', deleted:'휴지통이 비어 있어요.'}
@@ -52,6 +54,7 @@
     return `<span class="challenge-progress"><span class="challenge-progress-top"><strong>${time.elapsed} / ${project.durationDays}일 경과</strong><span class="challenge-countdown">${time.status}</span></span><progress max="${project.durationDays}" value="${time.elapsed}" aria-label="기간 진행률 ${time.percent}%"></progress><span class="challenge-check-count">완료 ${completed}일</span></span>`
   }
   function projectList() {
+    detailLayout = ''
     const items = Object.entries(projects()).filter(([, project]) => projectStatus(project) === listMode)
       .sort(([, a], [, b]) => b.createdAt - a.createdAt)
     const modeButtons = Object.entries(modes).map(([mode, label]) => `<button type="button" data-challenge-mode="${mode}" aria-pressed="${listMode === mode}">${label}</button>`).join('')
@@ -86,10 +89,23 @@
     const end = calendar.endDate(project)
     const period = end ? `${project.startDate.replaceAll('-', '.')} ~ ${end.replaceAll('-', '.')}` : `${project.startDate.replaceAll('-', '.')} 시작`
     const status = projectStatus(project)
-    content.innerHTML = `<button class="challenge-back" type="button" data-challenge-action="list">‹ ${listMode === 'active' ? '챌린지 목록' : modes[listMode]}</button>
-      <header class="challenge-detail-head">${iconPicker(selected, project)}<div class="challenge-detail-name"><h1>${escape(project.name)}</h1><p>${calendar.cadenceLabel(project)} <span>/</span> ${period}</p></div>${status === 'deleted' ? '' : '<button class="today-btn" type="button" data-challenge-action="edit">설정</button>'}${progress(project)}${week.target ? `<p class="challenge-week-progress">이번 주 ${week.done} / ${week.target}일</p>` : ''}${manageButtons(selected, project)}</header>
+    const layout = `<button class="challenge-back" type="button" data-challenge-action="list">‹ ${listMode === 'active' ? '챌린지 목록' : modes[listMode]}</button>
+      <header class="challenge-detail-head">${iconPicker(selected, project)}<div class="challenge-detail-name"><h1>${escape(project.name)}</h1><p>${calendar.cadenceLabel(project)} <span>/</span> ${period}</p></div>${status === 'deleted' ? '' : '<button class="today-btn" type="button" data-challenge-action="edit">설정</button>'}
+      ${status !== 'deleted' || project.note ? `<textarea class="challenge-note" data-challenge-note="${escape(selected)}" rows="3" aria-label="챌린지 메모" placeholder="챌린지 메모" spellcheck="false"${status === 'deleted' ? ' readonly' : ''}></textarea>` : ''}
+      ${progress(project)}${week.target ? `<p class="challenge-week-progress">이번 주 ${week.done} / ${week.target}일</p>` : ''}${manageButtons(selected, project)}</header>
       <section class="challenge-calendar" aria-label="챌린지 달력"><div class="challenge-calendar-head"><h2>${monthLabel}</h2><div class="challenge-month-nav"><button type="button" class="nav-btn" data-challenge-action="prev" aria-label="이전 달">‹</button><button type="button" class="today-btn" data-challenge-action="today">오늘</button><button type="button" class="nav-btn" data-challenge-action="next" aria-label="다음 달">›</button></div></div>
       <div class="challenge-calendar-grid" role="group" aria-label="${monthLabel} 날짜">${calendar.weekdays.map(day => `<span class="challenge-weekday">${day}</span>`).join('')}${calendar.calendar(year, month).map(day => dateCell(day, project, today)).join('')}</div><div class="challenge-calendar-foot"><span>${status === 'active' ? '날짜를 눌러 완료를 기록하거나 취소할 수 있어요.' : status === 'archived' ? '보관한 기록을 보고 있어요.' : '휴지통의 기록을 보고 있어요.'}</span>${[2026, 2027].includes(year) ? '' : '<span>공휴일 자료는 2026~2027년을 표시해요.</span>'}</div></section>`
+    const focusedNote = document.activeElement?.dataset.challengeNote === selected ? document.activeElement : null
+    if (layout !== detailLayout) {
+      content.innerHTML = layout
+      detailLayout = layout
+    }
+    const note = content.querySelector('[data-challenge-note]')
+    if (note && note.value !== (project.note || '')) note.value = project.note || ''
+    if (note && focusedNote && note !== focusedNote && !note.readOnly) {
+      note.focus({preventScroll:true})
+      note.setSelectionRange(focusedNote.selectionStart, focusedNote.selectionEnd, focusedNote.selectionDirection)
+    }
   }
   function render() {
     renderedDay = calendar.today()
@@ -129,6 +145,8 @@
     form.reset()
     $('challengeEditorTitle').textContent = project ? '챌린지 설정' : '새 챌린지'
     $('challengeName').value = project?.name || ''
+    editorNote = project?.note || ''
+    $('challengeEditorNote').value = editorNote
     $('challengeStart').value = project?.startDate || calendar.today()
     $('challengeCadence').value = project?.cadence || 'daily'
     $('challengeWeeklyTarget').value = project?.target || 3
@@ -156,6 +174,7 @@
     }
     const id = draftId || crypto.randomUUID()
     const original = projects()[id]
+    const note = $('challengeEditorNote').value
     data.challengeProjects ||= {}
     data.challengeProjects[id] = {
       ...original, name, startDate, cadence, days,
@@ -163,6 +182,7 @@
       durationDays:Number($('challengeDuration').value) || 0,
       createdAt:original?.createdAt || Date.now()
     }
+    if (note !== editorNote) data.challengeProjects[id].note = note
     save()
     dialog.close()
     if (original) render()
@@ -227,6 +247,15 @@
   $('challengeDuration').addEventListener('input', updateEditorEnd)
   $('challengeCancel').addEventListener('click', () => dialog.close())
   dialog.addEventListener('close', () => { if (opener?.isConnected) opener.focus({preventScroll:true}) })
+  content.addEventListener('input', event => {
+    const note = event.target
+    const id = note.dataset.challengeNote
+    if (!id || id !== selected) return
+    const project = projects()[id]
+    if (!project || projectStatus(project) === 'deleted') return
+    project.note = note.value
+    debounceSave()
+  })
   content.addEventListener('click', event => {
     const button = event.target.closest('button')
     if (!button) return
