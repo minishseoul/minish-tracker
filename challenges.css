@@ -26,7 +26,7 @@
 .challenge-mark { display:grid; place-items:center; flex:none; width:43px; height:43px; border-radius:13px; background:#e7efff; color:#3971cb; font-size:23px; }
 .challenge-icon-trigger { display:grid; justify-items:center; gap:3px; min-width:44px; padding:0; background:transparent; color:#4a6890; border:0; border-radius:10px; font:inherit; font-size:10px; cursor:pointer; }
 .challenge-icon-trigger:hover .challenge-mark { background:#dbe9ff; }
-.challenge-mark-stack { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px; width:fit-content; min-width:44px; max-width:88px; height:auto; min-height:43px; padding:6px; box-sizing:border-box; font-size:18px; line-height:1.15; }
+.challenge-mark.challenge-mark-stack { display:grid; grid-template-columns:repeat(var(--icon-columns,1), 20px); align-content:center; justify-content:center; gap:2px; width:fit-content; min-width:44px; height:auto; min-height:43px; padding:6px; box-sizing:border-box; font-size:17px; line-height:1.2; }
 .challenge-card-body { display:grid; gap:5px; min-width:0; }
 .challenge-card-body > strong { font-size:18px; overflow-wrap:anywhere; }
 .challenge-card-meta,.challenge-detail-name p { margin:0; color:#647a98; font-size:12px; line-height:1.5; }

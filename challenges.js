@@ -30,8 +30,9 @@
   function iconPicker(id, project) {
     const symbols = iconParts(project.icon || icons[0])
     const marks = symbols.map(symbol => `<span aria-hidden="true">${escape(symbol)}</span>`).join('')
-    if (projectStatus(project) === 'deleted') return `<span class="challenge-mark challenge-mark-stack">${marks}</span>`
-    return `<button class="challenge-icon-trigger" type="button" data-challenge-icon-edit="${escape(id)}" aria-label="${escape(project.name)} 이모지 변경"><span class="challenge-mark challenge-mark-stack">${marks}</span><span>이모지</span></button>`
+    const badge = `<span class="challenge-mark challenge-mark-stack" style="--icon-columns:${Math.min(3, symbols.length)}">${marks}</span>`
+    if (projectStatus(project) === 'deleted') return badge
+    return `<button class="challenge-icon-trigger" type="button" data-challenge-icon-edit="${escape(id)}" aria-label="${escape(project.name)} 이모지 변경">${badge}<span>이모지</span></button>`
   }
   function manageButtons(id, project) {
     const status = projectStatus(project)
