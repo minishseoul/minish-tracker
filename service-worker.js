@@ -1,4 +1,4 @@
-const CACHE_NAME = 'minish-tracker-v29'
+const CACHE_NAME = 'minish-tracker-v30'
 const APP_SHELL = [
   './',
   './index.html',
@@ -14,8 +14,8 @@ const APP_SHELL = [
   './platform.js?v=24',
   './supabase-config.js?v=4',
   './renderer.js?v=24',
-  './challenges.css?v=5',
-  './challenges.js?v=6',
+  './challenges.css?v=6',
+  './challenges.js?v=7',
   './challenge-calendar.js?v=1',
   './health.js?v=15',
   './minish-core.js?v=20',

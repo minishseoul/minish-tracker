@@ -90,11 +90,16 @@
     const period = end ? `${project.startDate.replaceAll('-', '.')} ~ ${end.replaceAll('-', '.')}` : `${project.startDate.replaceAll('-', '.')} 시작`
     const status = projectStatus(project)
     const layout = `<button class="challenge-back" type="button" data-challenge-action="list">‹ ${listMode === 'active' ? '챌린지 목록' : modes[listMode]}</button>
-      <header class="challenge-detail-head">${iconPicker(selected, project)}<div class="challenge-detail-name"><h1>${escape(project.name)}</h1><p>${calendar.cadenceLabel(project)} <span>/</span> ${period}</p></div>${status === 'deleted' ? '' : '<button class="today-btn" type="button" data-challenge-action="edit">설정</button>'}
+      <header class="challenge-detail-head">${iconPicker(selected, project)}<div class="challenge-detail-name"><h1>${escape(project.name)}</h1><p><span>${calendar.cadenceLabel(project)}</span><span>${period}</span></p></div>${status === 'deleted' ? '' : '<button class="today-btn" type="button" data-challenge-action="edit">설정</button>'}
       ${status !== 'deleted' || project.note ? `<textarea class="challenge-note" data-challenge-note="${escape(selected)}" rows="3" aria-label="챌린지 메모" placeholder="챌린지 메모" spellcheck="false"${status === 'deleted' ? ' readonly' : ''}></textarea>` : ''}
       ${progress(project)}${week.target ? `<p class="challenge-week-progress">이번 주 ${week.done} / ${week.target}일</p>` : ''}${manageButtons(selected, project)}</header>
       <section class="challenge-calendar" aria-label="챌린지 달력"><div class="challenge-calendar-head"><h2>${monthLabel}</h2><div class="challenge-month-nav"><button type="button" class="nav-btn" data-challenge-action="prev" aria-label="이전 달">‹</button><button type="button" class="today-btn" data-challenge-action="today">오늘</button><button type="button" class="nav-btn" data-challenge-action="next" aria-label="다음 달">›</button></div></div>
-      <div class="challenge-calendar-grid" role="group" aria-label="${monthLabel} 날짜">${calendar.weekdays.map(day => `<span class="challenge-weekday">${day}</span>`).join('')}${calendar.calendar(year, month).map(day => dateCell(day, project, today)).join('')}</div><div class="challenge-calendar-foot"><span>${status === 'active' ? '날짜를 눌러 완료를 기록하거나 취소할 수 있어요.' : status === 'archived' ? '보관한 기록을 보고 있어요.' : '휴지통의 기록을 보고 있어요.'}</span>${[2026, 2027].includes(year) ? '' : '<span>공휴일 자료는 2026~2027년을 표시해요.</span>'}</div></section>`
+      <div class="challenge-calendar-grid" role="group" aria-label="${monthLabel} 날짜">${calendar.weekdays.map(day => `<span class="challenge-weekday">${day}</span>`).join('')}${calendar.calendar(year, month).map(day => dateCell(day, project, today)).join('')}</div>
+      <div class="challenge-calendar-foot">
+        <span>${status === 'active' ? '날짜를 눌러 완료를 기록하거나 취소할 수 있어요.' : status === 'archived' ? '보관한 기록을 보고 있어요.' : '휴지통의 기록을 보고 있어요.'}</span>
+        <div class="challenge-calendar-legend" aria-hidden="true"><span><i></i>오늘</span><span><i class="complete">✓</i>완료</span></div>
+        ${[2026, 2027].includes(year) ? '' : '<span>공휴일 자료는 2026~2027년을 표시해요.</span>'}
+      </div></section>`
     const focusedNote = document.activeElement?.dataset.challengeNote === selected ? document.activeElement : null
     if (layout !== detailLayout) {
       content.innerHTML = layout
