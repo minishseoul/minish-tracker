@@ -32,7 +32,7 @@
     const marks = symbols.map(symbol => `<span aria-hidden="true">${escape(symbol)}</span>`).join('')
     const badge = `<span class="challenge-mark challenge-mark-stack" style="--icon-columns:${Math.min(3, symbols.length)}">${marks}</span>`
     if (projectStatus(project) === 'deleted') return badge
-    return `<button class="challenge-icon-trigger" type="button" data-challenge-icon-edit="${escape(id)}" aria-label="${escape(project.name)} 이모지 변경">${badge}<span>이모지</span></button>`
+    return `<button class="challenge-icon-trigger" type="button" data-challenge-icon-edit="${escape(id)}" aria-label="${escape(project.name)} 이모지 변경" title="이모지 변경">${badge}</button>`
   }
   function manageButtons(id, project) {
     const status = projectStatus(project)
