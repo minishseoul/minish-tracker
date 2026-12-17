@@ -1,37 +1,188 @@
-/* A focused, generous canvas around the existing goal editor. */
-.goals-view { flex-direction:column; overflow:auto; }
-.goals-view .okr-panel { flex:none; width:min(100%, 960px); margin:0 auto; padding:30px 22px 60px; gap:22px; }
-.goals-intro { display:flex; justify-content:space-between; align-items:center; gap:24px; padding:32px; border:1px solid #d4e4fa; border-radius:26px; background:linear-gradient(125deg,#fff 0%,#edf5ff 60%,#dfeeff 100%); box-shadow:0 14px 40px rgba(62,112,184,.08); color:#17365d; }
-.goals-eyebrow { color:#4c80c7; font-size:11px; font-weight:800; letter-spacing:.16em; }
-.goals-intro h1 { font-size:25px; line-height:1.35; margin:10px 0 8px; letter-spacing:-.04em; }
-.goals-intro p { color:#5c7191; font-size:13px; line-height:1.5; margin:0; }
-.goals-progress { flex:0 0 175px; display:flex; flex-direction:column; gap:5px; padding:18px; background:rgba(255,255,255,.8); border-radius:18px; color:#536e93; }
-.goals-progress strong { color:#286bd1; font-size:25px; letter-spacing:-.04em; }
-.goals-progress span { font-size:11px; line-height:1.45; }
-.goals-progress-track { height:6px; background:#dce8fa; border-radius:8px; overflow:hidden; margin-top:8px; }
-.goals-progress-track i { display:block; height:100%; width:0; background:#4489ef; border-radius:inherit; transition:width .2s ease; }
-.goals-view .okr-period-label { font-size:21px; color:#16385f; }
-.goals-view .okr-tabs { width:min(100%,420px); padding:5px; }
-.goals-view .okr-tab { padding:10px; font-size:12px; }
-.goals-view .okr-fields { gap:20px; }
-.goals-view .goal-period-nav { margin:0; color:#49648c; font-size:13px; font-weight:700; }
-.goals-view .goal-period-nav button { min-height:38px; min-width:38px; font-size:13px; }
-.goals-view #goalAreaFields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-.goals-view .goal-area-field { display:flex; flex-direction:column; gap:16px; min-height:184px; margin:0; padding:20px; border-radius:20px; box-shadow:0 7px 24px rgba(55,95,150,.06); }
-.goals-view .goal-area-heading { font-size:14px; margin:0; }
-.goals-view .goal-complete { font-size:12px; }
-.goals-view .goal-complete input { width:20px; height:20px; }
-.goals-view .goal-area-field .okr-textarea { flex:1; min-height:90px; font-size:14px; line-height:1.6; }
-.goals-view .okr-field { max-width:480px; }
-.goals-view .okr-label { font-size:12px; }
-.goals-view .okr-input { min-height:44px; background:#fff; font-size:14px; }
-@media(max-width:760px) {
-  .goals-view .okr-panel { padding:18px 4px 45px; gap:18px; }
-  .goals-intro { padding:22px; flex-direction:column; align-items:stretch; gap:16px; }
-  .goals-intro h1 { font-size:21px; }
-  .goals-progress { flex:auto; padding:14px; }
-  .goals-view #goalAreaFields { grid-template-columns:1fr; gap:10px; }
-  .goals-view .goal-area-field { min-height:130px; padding:17px; }
-  .goals-view .goal-area-field .okr-textarea { min-height:60px; font-size:16px; }
-  .goals-view .okr-input { font-size:16px; }
+.goals-view {
+  --okr-ink: #173251;
+  --okr-muted: #4b6380;
+  --okr-blue: #2662bf;
+  --okr-line: #dce7f6;
+  --okr-field: #f7faff;
+  color: var(--okr-ink);
+}
+.okr-workspace {
+  width: min(100%, 920px);
+  margin: 0 auto;
+  padding: 2px 2px 24px;
+}
+.okr-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  padding: 18px 22px 10px;
+  border: 1px solid #d0e1f8;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #fcfdff, #e8f1fe);
+}
+.okr-heading h1 {
+  margin: 0;
+  font-size: 28px;
+  letter-spacing: -.04em;
+}
+.okr-date-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  color: var(--okr-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.okr-date-controls input,
+.okr-date-controls button {
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 1px solid #a7bfde;
+  border-radius: 9px;
+  color: var(--okr-ink);
+  background: #fff;
+  font: inherit;
+}
+.okr-date-controls input { font-size: 16px; }
+.okr-date-controls button { padding-inline: 12px; cursor: pointer; color: var(--okr-blue); }
+.okr-jumps {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  border-top: 1px solid var(--okr-line);
+  padding-top: 3px;
+}
+.okr-jumps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--okr-blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 680;
+  cursor: pointer;
+}
+.okr-jumps button span { color: var(--okr-muted); }
+.okr-jumps button:hover,.okr-date-controls button:hover { background: #edf4ff; }
+#okrPeriods { display: grid; gap: 16px; }
+.okr-period {
+  border: 1px solid var(--okr-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 2px 10px #25436508;
+  scroll-margin-top: 12px;
+}
+.okr-period-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #eaf0f8;
+  border-radius: 16px 16px 0 0;
+  background: #f7faff;
+}
+#okr-year .okr-period-heading,#okr-quarter .okr-period-heading { background: #edf4ff; }
+.okr-period-type {
+  display: block;
+  color: var(--okr-blue);
+  font-size: 12px;
+  font-weight: 730;
+}
+.okr-period-heading h2 {
+  margin: 3px 0 4px;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+}
+.okr-period-heading h2:focus-visible { outline: 2px solid var(--okr-blue); outline-offset: 2px; border-radius: 4px; }
+.okr-period-range { margin: 0; color: var(--okr-muted); font-size: 12px; line-height: 1.45; }
+.okr-progress {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  flex: 0 0 140px;
+  min-width: 0;
+}
+.okr-progress > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.okr-progress span,.okr-progress-count { color: var(--okr-muted); font-size: 12px; }
+.okr-progress-count { margin: 0; line-height: 1.4; }
+.okr-progress strong { color: var(--okr-blue); font-size: 22px; font-variant-numeric: tabular-nums; }
+.okr-progress progress {
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background: #d5e4f9;
+}
+.okr-progress progress::-webkit-progress-bar { background: #d5e4f9; }
+.okr-progress progress::-webkit-progress-value { background: #3975cc; border-radius: 10px; }
+.okr-progress progress::-moz-progress-bar { background: #3975cc; border-radius: 10px; }
+.okr-period-fields { display: grid; padding: 0 20px; }
+.okr-objective {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) auto;
+  gap: 8px 14px;
+  align-items: start;
+  min-width: 0;
+  padding: 13px 0;
+}
+.okr-objective + .okr-objective { border-top: 1px solid #edf1f7; }
+.okr-objective .goal-area-label { min-height: 36px; font-size: 13px; font-weight: 730; }
+.okr-objective textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 70px;
+  margin: 0;
+  padding: 10px 12px;
+  resize: none;
+  overflow: hidden;
+  border: 1px solid #a7bfde;
+  border-radius: 9px;
+  color: var(--okr-ink);
+  background: var(--okr-field);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.okr-objective textarea::placeholder { color: #546c89; opacity: 1; }
+.okr-objective textarea:focus { background: #fff; border-color: var(--okr-blue); }
+.goals-view .okr-objective .goal-status {
+  justify-content: flex-start;
+  width: 89px;
+  min-height: 44px;
+  color: var(--okr-muted);
+}
+.goals-view .okr-objective .goal-status:disabled { opacity: 1; color: var(--okr-muted); }
+.dashboard-objectives .dashboard-goal-scopes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dashboard-objectives .dashboard-goal-row > p { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
+
+@media (max-width: 760px) {
+  .okr-heading { padding: 13px 13px 6px; gap: 10px; }
+  .okr-heading h1 { font-size: 24px; }
+  .okr-date-controls { gap: 4px; }
+  .okr-date-controls label { width: 100%; }
+  .okr-period { scroll-margin-top: 56px; }
+  .okr-period-heading { padding: 14px; }
+  .okr-period-heading h2 { font-size: 19px; }
+  .okr-progress { flex-basis: 115px; }
+  .okr-progress strong { font-size: 20px; }
+  .okr-period-fields { padding: 0 12px; }
+  .okr-objective { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0 11px; }
+  .okr-objective .goal-area-label { align-self: center; }
+  .okr-objective textarea { grid-column: 1 / -1; grid-row: 2; }
+  .okr-objective .goal-status { grid-column: 2; grid-row: 1; }
 }

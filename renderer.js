@@ -9,7 +9,6 @@ const STATUS = {
 }
 
 const DAY_KO  = ['일', '월', '화', '수', '목', '금', '토']
-const MONTH_KO = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월']
 
 // ─── App State ──────────────────────────────────────────────────
 
@@ -27,14 +26,12 @@ let data = {
 }
 
 let weekOffset        = 0
-let activePeriod      = 'week'
 let activeView        = 'tracker'
 let saveTimer         = null
 let saveRetryTimer    = null
 let ctxTarget         = null
 let drag              = null
 let pendingDeleteIdx  = null
-const goalOffsets = { year: 0, quarter: 0, month: 0 }
 let mealViewMode = 'daily'
 let mealDate = new Date()
 
@@ -73,14 +70,6 @@ function getISOWeekInfo(date) {
   }
 }
 
-function getPeriodDate(period) {
-  if (period === 'week') return getWeekDates(weekOffset)[0]
-  const date = new Date()
-  date.setDate(1)
-  if (period === 'year') date.setFullYear(date.getFullYear()+goalOffsets.year)
-  else date.setMonth(date.getMonth()+goalOffsets[period]*(period==='quarter'?3:1))
-  return date
-}
 
 function getWeekKey(date) {
   const { year, week } = getISOWeekInfo(date)
@@ -97,33 +86,6 @@ function formatWeekRange(dates) {
     return `${dates[0].getMonth()+1}월 ${dates[0].getDate()}일 - ${dates[6].getDate()}일`
   }
   return `${fmt(dates[0])} - ${fmt(dates[6])}`
-}
-
-function getOKRKey(period) {
-  const date = getPeriodDate(period)
-  const y = date.getFullYear()
-  const m = date.getMonth() + 1
-  switch (period) {
-    case 'year':    return `${y}`
-    case 'quarter': return `${y}-Q${Math.ceil(m / 3)}`
-    case 'month':   return `${y}-${String(m).padStart(2, '0')}`
-    case 'week':    return getWeekKey(date)
-  }
-}
-
-function getOKRLabel(period) {
-  const date = getPeriodDate(period)
-  const y = date.getFullYear()
-  const m = date.getMonth() + 1
-  switch (period) {
-    case 'year':    return `${y}년`
-    case 'quarter': return `${y} Q${Math.ceil(m / 3)}`
-    case 'month':   return `${y} ${MONTH_KO[m - 1]}`
-    case 'week': {
-      const info = getISOWeekInfo(date)
-      return `${info.year}년 ${info.week}주차`
-    }
-  }
 }
 
 // ─── Day Helpers ──────────────────────────────────────────────
@@ -278,7 +240,6 @@ function renderDashboardBreakdown(target,title,counts,total,options) {
 
 function renderReview() {
   const dates = getWeekDates(weekOffset)
-  const weekInfo = getISOWeekInfo(dates[0])
   const routineStats = data.routines
     .filter(routine => isRoutineVisibleInWeek(routine, dates))
     .map(routine => getRoutineReviewData(routine, dates))
@@ -286,18 +247,13 @@ function renderReview() {
   const done = routineStats.reduce((sum, item) => sum + item.done, 0)
   const pct = total > 0 ? Math.round(done / total * 100) : 0
 
-  document.getElementById('reviewWeekTitle').textContent = `${weekInfo.year}년 ${weekInfo.week}주차 대시보드`
-  document.getElementById('reviewWeekRange').textContent = `${formatWeekRange(dates)} / 목표와 루틴, 지출을 한눈에`
+  document.getElementById('reviewWeekTitle').textContent = `${MinishGoals.monthWeekLabel(dates[0])} 대시보드`
+  document.getElementById('reviewWeekRange').textContent = formatWeekRange(dates)
   const weeklyReview=data.weeklyAIReviews?.[getViewedWeekKey()]
   document.getElementById('weeklyAiTitle').textContent=`${String(dates[6].getMonth()+1).padStart(2,'0')}/${String(dates[6].getDate()).padStart(2,'0')}(${DAY_KO[dates[6].getDay()]}), 이번 주의 회고`
   document.getElementById('weeklyAiText').textContent=weeklyReview?.text||'아직 생성된 회고가 없어요.'
   document.getElementById('weeklyAiMeta').textContent=weeklyReview?.text?'체커보드, 웰니스, 가계부 기록을 바탕으로 작성':'일요일 오후 10시에 PC에서 생성'
-  renderGoalDashboard()
-
-  const goalAreas=data.okr[getViewedWeekKey()]?.areas||{},goals=MinishCore.AREAS.map(area=>goalAreas[area]).filter(goal=>goal?.text?.trim())
-  const goalsDone=goals.filter(goal=>[1,2].includes(MinishCore.goalStatus(goal))).length,goalPct=goals.length?Math.round(goalsDone/goals.length*100):0
-  document.getElementById('dashboardGoalMetric').textContent=goals.length?`${goalPct}%`:'-'
-  document.getElementById('dashboardGoalMetricDetail').textContent=goals.length?`${goalsDone} / ${goals.length} 달성`:'이번 주 목표 없음'
+  renderGoalDashboard(dates[3])
   document.getElementById('dashboardRoutineMetric').textContent=total?`${pct}%`:'-'
   document.getElementById('dashboardRoutineMetricDetail').textContent=total?`${done} / ${total} 완료`:'이번 주 루틴 없음'
 
@@ -804,55 +760,23 @@ async function onPhotoClick() {
 
 // ─── OKR ────────────────────────────────────────────────────────
 
-function renderOKR() {
-  document.getElementById('okrPeriodLabel').textContent = getOKRLabel(activePeriod)
-  const okr = data.okr[getOKRKey(activePeriod)] || {}
-  document.getElementById('goalAreaFields').innerHTML = MinishCore.AREAS.map(area => {
-    const goal = okr.areas?.[area] || {}
-    const symbols = {Work:'✳', Health:'✿', Music:'♫'}
-    const status=goal.text?.trim()?MinishCore.goalStatus(goal):0
-    return `<div class="goal-area-field goal-area-${area.toLowerCase()}${[1,2].includes(status)?' completed':''}"><div class="goal-area-heading"><label class="goal-area-label" for="goal${area}"><span class="goal-area-symbol" aria-hidden="true">${symbols[area]||'○'}</span>${area}</label><button type="button" class="goal-status goal-status-${status}" data-goal-check="${area}" data-status="${status}" aria-label="${area} 목표 상태: ${STATUS[status].label}. 누르면 상태 변경" ${goal.text?.trim()?'':'disabled'}><i aria-hidden="true"></i><span>${STATUS[status].label}</span></button></div><textarea id="goal${area}" class="okr-textarea" data-goal-area="${area}" maxlength="300" rows="2" placeholder="${area}에서 이루고 싶은 목표">${esc(goal.text||'')}</textarea></div>`
-  }).join('')
-  document.getElementById('okrKeyword').value = okr.keyword || ''
-}
-
-function persistOKR() {
-  const key = getOKRKey(activePeriod)
-  if (!data.okr[key]) data.okr[key] = {}
-  if (!data.okr[key].areas) data.okr[key].areas = {}
-  MinishCore.AREAS.forEach(area => {
-    const input = document.querySelector(`[data-goal-area="${area}"]`)
-    const check = document.querySelector(`[data-goal-check="${area}"]`)
-    const text = input.value
-    const status = text.trim() ? Number(check.dataset.status)||0 : 0
-    const done = [1,2].includes(status)
-    data.okr[key].areas[area] = { ...(data.okr[key].areas[area]||{}), text, status, done }
-    check.disabled = !text.trim()
-    check.dataset.status = status
-    check.className = `goal-status goal-status-${status}`
-    check.querySelector('span').textContent = STATUS[status].label
-    check.setAttribute('aria-label', `${area} 목표 상태: ${STATUS[status].label}. 누르면 상태 변경`)
-    input.closest('.goal-area-field').classList.toggle('completed',done)
-  })
-  data.okr[key].keyword = document.getElementById('okrKeyword').value
-  debounceSave()
-  renderGoalDashboard()
-}
-
-function renderGoalDashboard() {
+function renderGoalDashboard(date) {
   const scopes=document.getElementById('dashboardGoalScopes'),areas=document.getElementById('dashboardGoalAreas')
-  if(!scopes||!areas)return
-  const dates=getWeekDates(weekOffset),weekInfo=getISOWeekInfo(dates[0]),year=weekInfo.year,key=getViewedWeekKey()
-  const labels={year:'연간',quarter:'분기',month:'월',week:'주차'}
-  scopes.innerHTML=Object.entries(labels).map(([scope,label])=>{
-    const stats=MinishCore.goalStats(data.okr,year,scope)
-    return `<div><span>${label}</span><strong>${stats.total?stats.pct+'%':'-'}</strong><small>${stats.done}/${stats.total}</small></div>`
+  const year = date.getFullYear(), quarter = Math.floor(date.getMonth()/3)+1
+  const periods = [['year',`${year}년`], ['quarter',`${quarter}분기`]]
+  scopes.innerHTML=periods.map(([scope,label])=>{
+    const {total, done, percent} = MinishGoals.progress(MinishCore.periodKey(scope,date))
+    return `<div><span>${label}</span><strong>${total ? percent+'%' : '-'}</strong><small>${total ? `${done} / ${total} 달성 또는 양호` : '작성한 목표 없음'}</small></div>`
   }).join('')
+  const key = getWeekKey(date)
+  const weekProgress = MinishGoals.progress(key)
+  document.getElementById('dashboardGoalMetric').textContent = weekProgress.total ? `${weekProgress.done} / ${weekProgress.total}` : '-'
+  document.getElementById('dashboardGoalMetricDetail').textContent = weekProgress.total ? '달성 또는 양호' : '작성한 목표 없음'
   const weekGoals=data.okr[key]?.areas||{}
-  areas.innerHTML=MinishCore.AREAS.map(area=>{
+  areas.innerHTML=MinishGoals.areas.map(area=>{
     const goal=weekGoals[area]||{},written=Boolean(goal.text?.trim())
     const status=written?MinishCore.goalStatus(goal):0
-    return `<div class="dashboard-goal-row${[1,2].includes(status)?' done':''}"><span class="dashboard-goal-status goal-status-dot-${status}" title="${STATUS[status].label}" aria-label="${STATUS[status].label}">${status===1?'✓':'●'}</span><strong>${area}</strong><p>${written?esc(goal.text.trim()):'이번 주 목표 없음'}</p></div>`
+    return `<div class="dashboard-goal-row${MinishGoals.isComplete(status)?' done':''}"><span class="dashboard-goal-status goal-status-dot-${status}" title="${STATUS[status].label}" aria-label="${STATUS[status].label}">${status===1?'✓':'●'}</span><strong>${area}</strong><p>${written?esc(goal.text.trim()):'이번 주 목표 없음'}</p></div>`
   }).join('')
 }
 
@@ -1543,6 +1467,7 @@ function wire() {
         view.classList.toggle('active', view.id === `${activeView}View`)
       })
       if (activeView === 'review') renderReview()
+      if (activeView === 'goals') MinishGoals.render()
       if (activeView === 'challenge') window.MinishChallenges?.render()
       if (activeView === 'meal') renderMealTracker()
       if (activeView === 'quote') renderDailyQuoteView()
@@ -1552,48 +1477,17 @@ function wire() {
     })
   })
 
-  document.querySelectorAll('.okr-tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      persistOKR()
-      document.querySelectorAll('.okr-tab').forEach(b => b.classList.remove('active'))
-      btn.classList.add('active')
-      activePeriod = btn.dataset.period
-      renderOKR()
-    })
-  })
-
-  document.getElementById('goalAreaFields').addEventListener('input',persistOKR)
-  document.getElementById('goalAreaFields').addEventListener('click',event=>{
-    const button=event.target.closest('[data-goal-check]')
-    if(!button||button.disabled)return
-    button.dataset.status=String((Number(button.dataset.status)+1)%5)
-    persistOKR()
-    button.dispatchEvent(new Event('change',{bubbles:true}))
-  })
-  document.getElementById('okrKeyword').addEventListener('input', persistOKR)
   document.getElementById('reviewView').addEventListener('click',event=>{
     const button=event.target.closest('[data-dashboard-view]')
-    if(button)document.querySelector(`.view-tab[data-view="${button.dataset.dashboardView}"]`)?.click()
-  })
-  function moveGoalPeriod(amount) {
-    persistOKR()
-    if(activePeriod==='week')moveWeek(weekOffset+amount)
-    else {goalOffsets[activePeriod]+=amount;renderOKR()}
-  }
-  document.getElementById('goalPrev').addEventListener('click',()=>moveGoalPeriod(-1))
-  document.getElementById('goalNext').addEventListener('click',()=>moveGoalPeriod(1))
-  document.getElementById('goalToday').addEventListener('click',()=>{
-    persistOKR()
-    if(activePeriod==='week')moveWeek(0)
-    else{goalOffsets[activePeriod]=0;renderOKR()}
+    if (!button) return
+    if (button.dataset.dashboardView === 'goals') MinishGoals.setDate(getWeekDates(weekOffset)[3])
+    document.querySelector(`.view-tab[data-view="${button.dataset.dashboardView}"]`)?.click()
   })
 
   function moveWeek(offset) {
-    if(activePeriod==='week')persistOKR()
     closeDayPicker()
     weekOffset = offset
     renderGrid()
-    if (activePeriod === 'week') renderOKR()
   }
 
   document.getElementById('prevWeek').addEventListener('click', () => moveWeek(weekOffset - 1))
@@ -1722,7 +1616,7 @@ function wire() {
     normalizeDataShape()
     window.MinishFinance?.applyTrackerSettings()
     renderPhoto()
-    renderOKR()
+    if (activeView === 'goals') MinishGoals.render()
     renderGrid()
     renderDailyQuoteView()
     if (activeView === 'review') renderReview()
@@ -1773,7 +1667,6 @@ async function init() {
   if (saved) data = { ...data, ...saved }
   const removedAiQuotes = normalizeDataShape()
   renderPhoto()
-  renderOKR()
   renderGrid()
   wire()
   window.MinishWellness?.wire()

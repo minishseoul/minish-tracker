@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=16">
-  <link rel="stylesheet" href="goals.css?v=16">
+  <link rel="stylesheet" href="goals.css?v=17">
   <link rel="stylesheet" href="wellness.css?v=17">
   <link rel="stylesheet" href="integration.css?v=16">
   <link rel="stylesheet" href="design-system.css?v=24">
@@ -69,44 +69,39 @@
   <div class="app-container">
 
     <!-- ─── Left Sidebar ──────────────────────────── -->
-    <aside class="sidebar">
-
-      <!-- OKR Panel -->
-      <div class="okr-panel">
-        <div class="okr-period-label" id="okrPeriodLabel"></div>
-
-        <div class="okr-tabs">
-          <button class="okr-tab" data-period="year">연도</button>
-          <button class="okr-tab" data-period="quarter">분기</button>
-          <button class="okr-tab" data-period="month">월</button>
-          <button class="okr-tab active" data-period="week">주차</button>
-        </div>
-
-        <div class="okr-fields">
-          <div class="goal-period-nav"><button id="goalPrev" type="button" aria-label="이전 목표 기간">←</button><span>분야별 목표</span><button id="goalToday" type="button">현재</button><button id="goalNext" type="button" aria-label="다음 목표 기간">→</button></div>
-          <div id="goalAreaFields"></div>
-          <div class="okr-field">
-            <label class="okr-label">키워드</label>
-            <input class="okr-input" id="okrKeyword" placeholder="키워드 입력" type="text">
-          </div>
-        </div>
-      </div>
-
-    </aside>
+    <aside class="sidebar"></aside>
 
     <!-- ─── Main Content ───────────────────────────── -->
     <main class="main-content">
 
       <nav class="view-tabs" aria-label="메인 화면">
         <button class="view-tab active" data-view="tracker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>체커보드</span></button>
-        <button class="view-tab" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>목표</span></button>
+        <button class="view-tab" data-view="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>OKR</span></button>
         <button class="view-tab" data-view="review"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg><span>대시보드</span></button>
         <button class="view-tab" data-view="wellness"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-8-4.8-8-10a4.2 4.2 0 0 1 8-1.8A4.2 4.2 0 0 1 20 10c0 5.2-8 10-8 10Z"/></svg><span>웰니스</span></button>
         <button class="view-tab" data-view="finance"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M5 6V4h13"/></svg><span>가계부</span></button>
         <button class="view-tab" data-view="challenge"><span class="challenge-tab-mark" aria-hidden="true">⚑</span><span>챌린지</span></button>
       </nav>
 
-      <section class="main-view goals-view" id="goalsView"></section>
+      <section class="main-view goals-view" id="goalsView" aria-labelledby="okrTitle">
+        <div class="okr-workspace">
+          <header class="okr-heading">
+            <h1 id="okrTitle">OKR</h1>
+            <div class="okr-date-controls">
+              <label for="okrDate">기준 날짜</label>
+              <input id="okrDate" type="date" min="1900-01-01" max="9999-12-31">
+              <button type="button" id="okrToday">오늘</button>
+            </div>
+            <nav class="okr-jumps" aria-label="OKR 기간으로 이동">
+              <button type="button" data-okr-jump="year" aria-controls="okr-year">연도<span aria-hidden="true">↓</span></button>
+              <button type="button" data-okr-jump="quarter" aria-controls="okr-quarter">분기<span aria-hidden="true">↓</span></button>
+              <button type="button" data-okr-jump="month" aria-controls="okr-month">월<span aria-hidden="true">↓</span></button>
+              <button type="button" data-okr-jump="week" aria-controls="okr-week">주차<span aria-hidden="true">↓</span></button>
+            </nav>
+          </header>
+          <div id="okrPeriods"></div>
+        </div>
+      </section>
       <section class="main-view" id="wellnessView"><div id="wellnessContent" class="well-shell"></div></section>
 
       <section class="main-view tracker-view active" id="trackerView">
@@ -181,7 +176,7 @@
 
         <div class="review-scroll dashboard-scroll">
           <div class="dashboard-metrics" aria-label="핵심 현황">
-            <article class="dashboard-metric primary"><span><i class="metric-icon" aria-hidden="true">◎</i>주간 목표</span><strong id="dashboardGoalMetric">-</strong><small id="dashboardGoalMetricDetail">작성한 목표 기준</small></article>
+            <article class="dashboard-metric primary"><span><i class="metric-icon" aria-hidden="true">◎</i>주간 OKR</span><strong id="dashboardGoalMetric">-</strong><small id="dashboardGoalMetricDetail">달성 또는 양호</small></article>
             <article class="dashboard-metric"><span><i class="metric-icon" aria-hidden="true">▦</i>주간 루틴</span><strong id="dashboardRoutineMetric">0%</strong><small id="dashboardRoutineMetricDetail">0 / 0 완료</small></article>
             <article class="dashboard-metric expense"><span><i class="metric-icon" aria-hidden="true">₩</i>월간 지출</span><strong id="dashboardExpenseMetric">0원</strong><small id="dashboardExpenseMetricDetail">이번 달</small></article>
             <article class="dashboard-metric meal"><span>주간 식사 기록</span><strong id="dashboardMealMetric">0끼니</strong><small id="dashboardMealMetricDetail">건강/장소 분석</small></article>
@@ -189,7 +184,7 @@
 
           <div class="dashboard-grid">
             <article class="review-panel dashboard-panel dashboard-objectives">
-              <div class="review-panel-header"><div><span class="review-panel-kicker">OBJECTIVES</span><h2>목표 현황</h2></div><button class="dashboard-open" type="button" data-dashboard-view="tracker">목표 관리 →</button></div>
+              <div class="review-panel-header"><h2>OKR 현황</h2><button class="dashboard-open" type="button" data-dashboard-view="goals">OKR 열기 →</button></div>
               <div class="dashboard-goal-scopes" id="dashboardGoalScopes"></div>
               <div class="dashboard-goal-areas" id="dashboardGoalAreas"></div>
             </article>
@@ -553,17 +548,17 @@
   <script src="supabase-config.js?v=4"></script>
   <script src="minish-core.js?v=20"></script>
   <script src="platform.js?v=24"></script>
-  <script src="goals.js?v=20"></script>
+  <script src="goals.js?v=21"></script>
   <script src="wellness-tips.js?v=18"></script>
   <script src="wellness.js?v=23"></script>
-  <script src="renderer.js?v=24"></script>
+  <script src="renderer.js?v=25"></script>
   <script src="challenge-calendar.js?v=1"></script>
   <script src="challenges.js?v=7"></script>
   <script src="health.js?v=15"></script>
   <script src="finance.js?v=23"></script>
   <script src="dictionary-search.js?v=15"></script>
   <script src="dictionary.js?v=15"></script>
-  <script src="integration.js?v=17"></script>
+  <script src="integration.js?v=18"></script>
   <script src="weekly-ai.js?v=1"></script>
 </body>
 </html>
