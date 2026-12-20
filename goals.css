@@ -3,7 +3,6 @@
 .okr-workspace{width:min(100%,1310px);margin:auto auto 0;margin-top:0;color:#142e51;padding:0 3px 32px;container-type:inline-size}
 .okr-heading,#okrNav,#okrNav div,#okrTotals section div,#okrPeriods h2,#okrPeriods header,.results [data-id]>div{display:flex;align-items:center;gap:8px}
 .okr-heading{flex-wrap:wrap;position:sticky;top:0;z-index:2;background:#f5f9ff;padding:12px 0}
-.okr-heading h1{font-size:24px;letter-spacing:-.05em;margin:0 auto 0 0}
 .okr-heading button,.okr-heading select,.add-kr,.results button{border:none;background:transparent;font:inherit;font-size:13px;font-weight:650;color:#235399;cursor:pointer;min-height:38px}
 #okrToday,#okrNav div{border:1px solid #ccdbef;background:white;border-radius:11px;gap:0}
 #okrToday{padding:0 14px}
@@ -11,34 +10,11 @@
 #okrNav button,.results button{font-size:20px;width:31px;border-radius:9px}
 #okrNav select{appearance:none;text-align:center;flex:1;min-width:0;color:#183b6b}
 .okr-heading button:hover,#okrNav select:hover,.add-kr:hover{background:#e6efff}
-#okrTotals,#okrPeriods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
-#okrTotals section{background:linear-gradient(118deg,#133672,#2455ab);color:white;padding:18px 22px;border-radius:16px}
-#okrTotals section+section{background:white;color:#183a70;border:1px solid #cfdef2}
-#okrTotals div,#okrPeriods header{justify-content:space-between}
-#okrTotals strong{font-size:24px}
-#okrTotals progress{display:block;width:100%;height:7px;appearance:none;margin:13px 0 8px}
-#okrTotals progress::-webkit-progress-bar{background:#ffffff38;border-radius:6px;overflow:hidden}
-#okrTotals progress::-webkit-progress-value{background:#96dcff}
-#okrTotals section+section progress::-webkit-progress-bar{background:#e1ebfb}
-#okrTotals section+section progress::-webkit-progress-value{background:#3773ea}
-#okrTotals small{font-size:12px}
-#okrPeriods{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
-#okrPeriods article{--accent:#275fc2;--tint:#eff5ff;background:white;border:1px solid #dae5f4;border-radius:18px;overflow:hidden;box-shadow:0 5px 16px #183d7308;padding-bottom:14px}
 #okrPeriods article.goal-area-music{--accent:#7350ae;--tint:#f5f1fe}
 #okrPeriods article.goal-area-health{--accent:#197562;--tint:#eaf8f4}
-#okrPeriods h2{font-size:19px;margin:0;padding:13px 16px;color:var(--accent);background:var(--tint)}
-#okrPeriods section{position:relative;margin:0 13px 0 25px;padding:12px 0 6px 16px}
-#okrPeriods section:before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid #dce5f1}
-#okrPeriods section:first-of-type:before{top:29px}
-#okrPeriods section:last-child:before{bottom:auto;height:30px}
-#okrPeriods section:after{content:'';position:absolute;left:-5px;top:25px;width:8px;height:8px;border-radius:50%;border:2px solid var(--accent);background:white}
-#okrPeriods section:first-of-type:after{background:var(--accent);box-shadow:0 0 0 4px var(--tint)}
-#okrPeriods header label{color:var(--accent);font-size:14px;font-weight:750}
-#okrPeriods section:first-of-type header label{font-size:16px}
 #okrPeriods .goal-status{color:#435c79}
 #okrPeriods textarea,.results input{display:block;width:100%;min-width:0;resize:none;overflow:hidden;border:1px solid transparent;border-radius:8px;background:#f6f9fd;color:#152d4c;font:inherit;font-size:15px;line-height:1.55;padding:9px;margin:4px 0}
 #okrPeriods textarea::placeholder{color:#62758c}
-#okrPeriods section:first-of-type>textarea{font-weight:650;font-size:16px}
 #okrPeriods textarea:focus,.results input:focus{outline:2px solid var(--accent);background:white}
 .add-kr{color:var(--accent);padding:0 6px;border-radius:8px}
 .results [data-id]{border-bottom:1px solid #e1e9f6;padding:5px 0 8px;font-size:12px;color:#495e79}
@@ -48,7 +24,6 @@
 .results input::-webkit-inner-spin-button{appearance:none}
 @container(max-width:930px){
  #okrNav{width:100%;display:grid;grid-template-columns:repeat(3,1fr) 2fr}
- #okrPeriods{grid-template-columns:1fr}
 }
 @container(max-width:680px){
  #okrNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
@@ -56,13 +31,7 @@
  #okrNav button{width:24px}
  #okrNav select{font-size:12px}
  .okr-heading{padding:6px 0}
- .okr-heading h1{font-size:21px}
- #okrTotals{gap:6px}
- #okrTotals section{padding:12px;font-size:13px}
- #okrTotals section div{display:grid;gap:4px}
- #okrTotals small{font-size:11px}
  #okrPeriods textarea,#okrPeriods .results textarea,.results input{font-size:16px}
- #okrPeriods section{margin-left:16px;padding-left:13px}
 }
 #okrPeriods header{gap:3px}
 #okrPeriods header label{margin-right:auto}
@@ -83,14 +52,78 @@
  #okrNav{grid-template-columns:1.25fr 1fr 1fr}
  #okrNav button{width:22px;padding:0}
 }
-@container(min-width:1160px){
- #okrPeriods{grid-template-rows:repeat(5,auto);row-gap:0;align-items:stretch}
- #okrPeriods article{display:grid;grid-row:span 5;grid-template-rows:subgrid}
-}
-.annual-key{display:flex;align-items:center;gap:10px;background:#e4efff;border-radius:10px;padding:0 12px;font-size:13px;color:#285594;font-weight:700;white-space:nowrap}
-.annual-key input{font:inherit;font-size:16px;width:155px;min-width:0;border:none;background:transparent;color:#132f57;height:40px}
-.annual-key input::placeholder{font-weight:400;font-size:14px;color:#546889}
-@container(max-width:1150px){.annual-key{order:2;width:100%}.annual-key input{flex:1}#okrNav{order:3;width:100%;justify-content:space-between}}
 #okrPeriods article.goal-area-english{--accent:#99501b;--tint:#fff4e7}
 .goal-area-english .goal-area-symbol{background:#ffe7ca;color:#99501b;font-size:15px}
-@container(min-width:660px) and (max-width:1159px){#okrPeriods{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.okr-workspace{width:min(100%,1540px)}
+#okrTotals,#okrTotals section{display:flex;align-items:center;gap:18px}
+#okrTotals{padding:0 0 15px;gap:36px}
+#okrTotals section{flex:1;gap:10px}
+#okrTotals b,#okrTotals strong{color:#506580;font-weight:500;font-size:13px}
+#okrTotals strong{color:#23569d;font-weight:650}
+#okrTotals progress{flex:1;width:0;height:4px;appearance:none}
+#okrTotals progress::-webkit-progress-bar{background:#e1eaf6;border-radius:4px;overflow:hidden}
+#okrTotals progress::-webkit-progress-value{background:#6293dd}
+#okrTotals small{display:none}
+#okrPeriods{background:white;border-block:1px solid #dae5f1}
+#okrPeriods article{--accent:#275fc2;--tint:#eff5ff;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 0 17px}
+#okrPeriods article+article{border-top:1px solid #d7e2ee}
+#okrPeriods h2{grid-column:1/-1;padding:0 20px;margin:0 0 4px;color:var(--accent);font-size:14px;font-weight:600}
+#okrPeriods .goal-area-symbol{height:23px;width:23px;font-size:13px;border-radius:7px}
+#okrPeriods section{position:relative;min-width:0;padding:0 22px 6px}
+#okrPeriods section[data-scope=quarter]{grid-column:1;grid-row:3}
+#okrPeriods section:is([data-scope=month],[data-scope=week]){border-left:1px solid #e2eaf4}
+#okrPeriods header label,#okrPeriods .goal-status,.add-kr{color:#5e7189;font-size:12px;font-weight:450}
+#okrPeriods .goal-status{background:none;padding:0 4px;opacity:1}
+#okrPeriods .goal-status i{height:10px;width:10px}
+#okrPeriods .goal-status:disabled{visibility:hidden}
+#okrPeriods .goal-status[data-status="0"] span{display:none}
+#okrPeriods .goal-status[data-status="0"]{padding-inline:11px}
+#okrPeriods .expand-goal{color:#7587a0}
+#okrPeriods .add-kr{min-height:32px;padding:0 5px}
+#okrPeriods section>textarea:not(:focus){position:absolute;opacity:0;pointer-events:none;height:38px!important;width:calc(100% - 44px);margin:0}
+#okrPeriods section>textarea:focus+.sentence{display:none}
+.sentence{display:block;white-space:nowrap;overflow-x:auto;overflow-y:hidden;cursor:text;color:#102948;line-height:38px;font-size:18px;font-weight:590;letter-spacing:-.025em;scrollbar-width:thin;scrollbar-color:#bbcee4 transparent}
+.sentence:empty:before{content:'작성하기';font-size:14px;font-weight:400;color:#72849b}
+.sentence:hover{background:#f7faff}
+.sentence::-webkit-scrollbar{height:4px}
+.sentence::-webkit-scrollbar-thumb{background:#b7cce4;border-radius:4px}
+#okrPeriods .results [data-id]{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,42%);gap:12px;border:none}
+@container(max-width:1040px){#okrPeriods .results [data-id]{display:block}}
+@container(max-width:820px){
+ #okrPeriods article{display:block}
+ #okrPeriods section:is([data-scope=month],[data-scope=week]){border:0}
+ #okrPeriods section{padding:0 12px 5px}
+ #okrPeriods h2{padding:0 12px}
+ #okrTotals{gap:15px}
+ .sentence{font-size:16px}
+ .okr-heading{position:static}
+}
+.annual-key{padding:14px 2px 6px}
+.annual-key h1{font-size:13px;font-weight:500;letter-spacing:.015em;color:#506786;margin:0 0 2px}
+.annual-key input{display:block;background:transparent;border:0;border-bottom:1px solid transparent;width:100%;padding:0;font:inherit;font-size:clamp(32px,4cqw,52px);font-weight:740;letter-spacing:-.045em;color:#122e59;line-height:1.25}
+.annual-key input:focus{outline:none;border-color:#7aa8e9}
+.annual-key input::placeholder{font-size:24px;color:#667c99;font-weight:450}
+.okr-heading{position:static;padding:6px 0 12px}
+#okrNav{flex:1;justify-content:flex-start}
+#okrNav div,#okrToday{background:transparent;border-color:transparent}
+#okrNav select,#okrNav button,#okrToday{color:#47607d;font-weight:500}
+#okrToday{background:#e8f0fb}
+#okrPeriods article{padding:12px 0}
+#okrPeriods section{padding-bottom:3px}
+#okrPeriods .sentence:empty:before{content:'＋ 작성';font-size:13px}
+#okrPeriods .sentence:empty{line-height:29px}
+#okrPeriods .add-kr{font-size:11px}
+@container(max-width:680px){
+ #okrNav{flex-basis:100%}
+ .okr-heading{position:relative;padding-top:0}
+ #okrToday{position:absolute;right:0;top:-54px}
+ .annual-key{padding-right:64px}
+ #okrPeriods header label{font-size:11px}
+ #okrPeriods .goal-status{padding:0 2px;font-size:11px}
+ #okrPeriods .add-kr{padding:0 2px}
+ #okrPeriods header{gap:1px}
+}
+#okrPeriods section.unwritten:not(:focus-within):not(:hover) :is(.add-kr,.expand-goal){visibility:hidden}
+#okrPeriods section.unwritten:focus-within :is(.add-kr,.expand-goal){visibility:visible}
+@media(hover:none){#okrPeriods section.unwritten:not(:focus-within):not(:hover) .expand-goal{visibility:visible}}
+#goalsView #annualKey{font-size:clamp(32px,4cqw,52px)!important;height:auto;line-height:1.25}

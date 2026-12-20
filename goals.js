@@ -43,6 +43,23 @@
   }
 
   function fitText(input) {
+    if (input.nextElementSibling?.classList.contains('sentence')) {
+      const line=input.nextElementSibling
+      const text=input.value.trim().replace(/\s+/g,' ')
+      if (line.textContent!==text) {
+        line.textContent=text
+        line.title=text
+        line.scrollLeft=0
+      }
+      if(!input.matches(':focus')) {
+        line.style.fontSize=''
+        if(line.clientWidth && line.scrollWidth>line.clientWidth) {
+          const size=parseFloat(getComputedStyle(line).fontSize)
+          line.style.fontSize=Math.max(15,Math.floor(size*line.clientWidth/line.scrollWidth*10)/10)+'px'
+        }
+        return
+      }
+    }
     if (!input.clientWidth) return
     input.style.height = 'auto'
     input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`
@@ -75,9 +92,9 @@
       ${periods.map(([scope,label,hint],i)=>`
         <section data-scope="${scope}" data-area="${area}">
           <header><label for="okr-${scope}-${area}"></label>
-          <button class="expand-goal" title="넓게 쓰기" aria-label="${area} ${label} 넓게 쓰기"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 3h6v6M17 3l-6 6M9 17H3v-6m0 6 6-6"/></svg></button><button class="goal-status" data-okr-status><i></i><span></span></button></header>
-          <textarea rows="1" id="okr-${scope}-${area}" aria-label="${area} ${label}" placeholder="${hint}"></textarea>
-          ${i<2?'<div class="results"></div><button class="add-kr">＋ 핵심 결과</button>':''}
+          ${i<2?'<button class="add-kr">＋ 핵심 결과</button>':''}<button class="expand-goal" title="넓게 쓰기" aria-label="${area} ${label} 넓게 쓰기"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 3h6v6M17 3l-6 6M9 17H3v-6m0 6 6-6"/></svg></button><button class="goal-status" data-okr-status><i></i><span></span></button></header>
+          <textarea rows="1" id="okr-${scope}-${area}" aria-label="${area} ${label}" placeholder="${hint}"></textarea><label class="sentence" aria-hidden="true" for="okr-${scope}-${area}"></label>
+          ${i<2?'<div class="results"></div>':''}
         </section>`).join('')}
     </article>`).join('')
 
@@ -133,7 +150,7 @@
       const {total,percent,measured}=progress(key)
       panel.querySelector('strong').textContent=total?percent+'%':'미입력'
       panel.querySelector('progress').value=percent
-      panel.querySelector('small').textContent=measured?'영역별 평균 (핵심 결과가 없으면 달성 또는 양호 기준)':'작성한 목표 중 달성 또는 양호 비율'
+      panel.title=measured?'영역별 평균 (핵심 결과가 없으면 달성 또는 양호 기준)':'작성한 목표 중 달성 또는 양호 비율'
     })
   }
   function getGoal(section) {
@@ -151,6 +168,7 @@
     const goal=getGoal(section)
     const btn=section.querySelector('[data-okr-status]')
     btn.disabled=!goal.text?.trim()
+    section.classList.toggle('unwritten',btn.disabled && !Object.keys(goal.results || {}).length)
     const status=btn.disabled?0:MinishCore.goalStatus(goal)
     btn.dataset.status=status
     btn.className='goal-status goal-status-'+status
@@ -196,6 +214,9 @@
     })
     summary()
   }
+  host.addEventListener('focusin',event=>{
+    if(event.target.matches('textarea'))fitText(event.target)
+  })
   host.addEventListener("focusout", event => {
     if (event.target.matches("textarea")) fitText(event.target)
   })
