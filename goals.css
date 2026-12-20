@@ -10,9 +10,6 @@
 #okrNav button,.results button{font-size:20px;width:31px;border-radius:9px}
 #okrNav select{appearance:none;text-align:center;flex:1;min-width:0;color:#183b6b}
 .okr-heading button:hover,#okrNav select:hover,.add-kr:hover{background:#e6efff}
-#okrPeriods article.goal-area-music{--accent:#7350ae;--tint:#f5f1fe}
-#okrPeriods article.goal-area-health{--accent:#197562;--tint:#eaf8f4}
-#okrPeriods .goal-status{color:#435c79}
 #okrPeriods textarea,.results input{display:block;width:100%;min-width:0;resize:none;overflow:hidden;border:1px solid transparent;border-radius:8px;background:#f6f9fd;color:#152d4c;font:inherit;font-size:15px;line-height:1.55;padding:9px;margin:4px 0}
 #okrPeriods textarea::placeholder{color:#62758c}
 #okrPeriods textarea:focus,.results input:focus{outline:2px solid var(--accent);background:white}
@@ -52,26 +49,7 @@
  #okrNav{grid-template-columns:1.25fr 1fr 1fr}
  #okrNav button{width:22px;padding:0}
 }
-#okrPeriods article.goal-area-english{--accent:#99501b;--tint:#fff4e7}
-.goal-area-english .goal-area-symbol{background:#ffe7ca;color:#99501b;font-size:15px}
 .okr-workspace{width:min(100%,1540px)}
-#okrTotals,#okrTotals section{display:flex;align-items:center;gap:18px}
-#okrTotals{padding:0 0 15px;gap:36px}
-#okrTotals section{flex:1;gap:10px}
-#okrTotals b,#okrTotals strong{color:#506580;font-weight:500;font-size:13px}
-#okrTotals strong{color:#23569d;font-weight:650}
-#okrTotals progress{flex:1;width:0;height:4px;appearance:none}
-#okrTotals progress::-webkit-progress-bar{background:#e1eaf6;border-radius:4px;overflow:hidden}
-#okrTotals progress::-webkit-progress-value{background:#6293dd}
-#okrTotals small{display:none}
-#okrPeriods{background:white;border-block:1px solid #dae5f1}
-#okrPeriods article{--accent:#275fc2;--tint:#eff5ff;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 0 17px}
-#okrPeriods article+article{border-top:1px solid #d7e2ee}
-#okrPeriods h2{grid-column:1/-1;padding:0 20px;margin:0 0 4px;color:var(--accent);font-size:14px;font-weight:600}
-#okrPeriods .goal-area-symbol{height:23px;width:23px;font-size:13px;border-radius:7px}
-#okrPeriods section{position:relative;min-width:0;padding:0 22px 6px}
-#okrPeriods section[data-scope=quarter]{grid-column:1;grid-row:3}
-#okrPeriods section:is([data-scope=month],[data-scope=week]){border-left:1px solid #e2eaf4}
 #okrPeriods header label,#okrPeriods .goal-status,.add-kr{color:#5e7189;font-size:12px;font-weight:450}
 #okrPeriods .goal-status{background:none;padding:0 4px;opacity:1}
 #okrPeriods .goal-status i{height:10px;width:10px}
@@ -90,11 +68,6 @@
 #okrPeriods .results [data-id]{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,42%);gap:12px;border:none}
 @container(max-width:1040px){#okrPeriods .results [data-id]{display:block}}
 @container(max-width:820px){
- #okrPeriods article{display:block}
- #okrPeriods section:is([data-scope=month],[data-scope=week]){border:0}
- #okrPeriods section{padding:0 12px 5px}
- #okrPeriods h2{padding:0 12px}
- #okrTotals{gap:15px}
  .sentence{font-size:16px}
  .okr-heading{position:static}
 }
@@ -108,8 +81,6 @@
 #okrNav div,#okrToday{background:transparent;border-color:transparent}
 #okrNav select,#okrNav button,#okrToday{color:#47607d;font-weight:500}
 #okrToday{background:#e8f0fb}
-#okrPeriods article{padding:12px 0}
-#okrPeriods section{padding-bottom:3px}
 #okrPeriods .sentence:empty:before{content:'＋ 작성';font-size:13px}
 #okrPeriods .sentence:empty{line-height:29px}
 #okrPeriods .add-kr{font-size:11px}
@@ -123,7 +94,59 @@
  #okrPeriods .add-kr{padding:0 2px}
  #okrPeriods header{gap:1px}
 }
-#okrPeriods section.unwritten:not(:focus-within):not(:hover) :is(.add-kr,.expand-goal){visibility:hidden}
+#okrPeriods section.unwritten:not(:focus-within) .expand-goal{order:2;visibility:visible}
 #okrPeriods section.unwritten:focus-within :is(.add-kr,.expand-goal){visibility:visible}
 @media(hover:none){#okrPeriods section.unwritten:not(:focus-within):not(:hover) .expand-goal{visibility:visible}}
 #goalsView #annualKey{font-size:clamp(32px,4cqw,52px)!important;height:auto;line-height:1.25}
+#okrPeriods{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-areas:"year month" "quarter week";gap:24px;
+ padding:6px 0 30px;align-items:start
+}
+.period-sheet{
+ background:white;border-radius:17px;overflow:hidden;
+ border:1px solid #d6e0ee;box-shadow:0 4px 12px #233f6709;
+ min-width:0
+}
+[data-period=year]{grid-area:year;--accent:#244586;--tint:#eaf1ff}
+[data-period=quarter]{grid-area:quarter;--accent:#5c49a4;--tint:#f0edff}
+[data-period=month]{grid-area:month;--accent:#046c76;--tint:#e2f6f5}
+[data-period=week]{grid-area:week;--accent:#995020;--tint:#fff0e0}
+.period-head,.period-head>div{display:flex;align-items:center;gap:12px}
+.period-head{padding:16px 20px;background:var(--tint);color:var(--accent);justify-content:space-between;min-height:70px;flex-wrap:wrap}
+.period-head h2{font-size:21px;line-height:1.25;margin:0;letter-spacing:-.03em;font-weight:740}
+.period-date{font-size:14px;font-weight:550;border-left:1px solid #536b913d;padding-left:12px}
+.period-range{font-size:13px;font-weight:500}
+.period-meter{font-size:14px}
+.period-meter progress{appearance:none;width:80px;height:6px}
+.period-meter progress::-webkit-progress-bar{background:#fff;border-radius:5px;overflow:hidden}
+.period-meter progress::-webkit-progress-value{background:var(--accent)}
+#okrPeriods section{position:relative;padding:6px 0 10px;margin:0 19px;min-width:0}
+#okrPeriods section+section{border-top:1px solid #e6ecf3}
+#okrPeriods header label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:560;color:#516580}
+#okrPeriods header label i{width:7px;height:7px;border-radius:50%;background:#5486df}
+#okrPeriods [data-area=Health] header label i{background:#44a48d}
+#okrPeriods [data-area=Music] header label i{background:#9579db}
+#okrPeriods [data-area=English] header label i{background:#d58b45}
+#okrPeriods .sentence{font-weight:610;line-height:1.6;padding:3px 0}
+#okrPeriods .sentence:empty{line-height:25px}
+#okrPeriods .unwritten:not(:focus-within){display:flex;align-items:center;gap:12px;padding-block:9px}
+#okrPeriods .unwritten:not(:focus-within) header{display:contents}
+#okrPeriods .unwritten:not(:focus-within) header label{width:72px;margin:0;flex:none}
+#okrPeriods .unwritten:not(:focus-within) button:not(.expand-goal){display:none}
+#okrPeriods .unwritten:not(:focus-within) .sentence{flex:1}
+#okrPeriods .unwritten:not(:focus-within) .results{display:none}
+#okrPeriods section>textarea:not(:focus){width:100%}
+@container(max-width:800px){
+ #okrPeriods{grid-template-columns:minmax(0,1fr);grid-template-areas:"year" "quarter" "month" "week";gap:20px}
+}
+@container(max-width:550px){
+ .period-head{padding:13px 14px;min-height:56px;gap:6px}
+ .period-head h2{font-size:18px}
+ .period-head>div{gap:8px}
+ .period-date{font-size:13px;padding-left:8px}
+ .period-meter progress{width:48px}
+ .period-range{font-size:12px}
+ #okrPeriods section{margin:0 13px}
+ #okrPeriods .period-sheet[data-period=week] .period-range{width:100%}
+}

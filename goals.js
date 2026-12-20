@@ -7,7 +7,6 @@
     ['week','주간 실행','이번 주에 할 일']
   ]
   const areas = MinishCore.AREAS
-  const symbols = {Work:'✳', Music:'♫', Health:'✿', English:'Aa'}
   let selectedDate = null
 
   function monthWeekLabel(date) {
@@ -67,7 +66,7 @@
 
   const host = document.getElementById('okrPeriods')
   const nav = document.getElementById('okrNav')
-  const totals = document.getElementById('okrTotals')
+  const names=['연간','분기','월간','주간']
   const average = values => values.reduce((a,b)=>a+b,0) / (values.length || 1)
   function score(goal) {
     const results = Object.values(goal?.results || {}).filter(r=>r.name.trim() && Number(r.target)>0)
@@ -84,14 +83,15 @@
   nav.innerHTML = periods.map(([scope,label],i)=>`
     <div data-step="${i}"><button aria-label="이전 ${label}">‹</button>
     <select aria-label="${label} 기간"></select><button aria-label="다음 ${label}">›</button></div>`).join('')
-  totals.innerHTML = ['연간','분기'].map(label=>`<section><div><b>${label} 진척도</b><strong></strong></div>
-    <progress max="100" aria-label="${label} 진척도"></progress><small></small></section>`).join('')
-  host.innerHTML = areas.map(area=>`
-    <article class="goal-area-${area.toLowerCase()}">
-      <h2><span class="goal-area-symbol" aria-hidden="true">${symbols[area]}</span>${area}</h2>
-      ${periods.map(([scope,label,hint],i)=>`
+  host.innerHTML = periods.map(([scope,label,hint],i)=>`
+    <article class="period-sheet" data-period="${scope}" aria-labelledby="heading-${scope}">
+      <div class="period-head">
+        <div><h2 id="heading-${scope}">${names[i]}</h2><span class="period-date"></span></div>
+        ${i<2?' <div class="period-meter"><strong></strong><progress max="100" aria-label="'+names[i]+' 진척도"></progress></div>':'<span class="period-range"></span>'}
+      </div>
+      ${areas.map(area=>`
         <section data-scope="${scope}" data-area="${area}">
-          <header><label for="okr-${scope}-${area}"></label>
+          <header><label for="okr-${scope}-${area}"><i aria-hidden="true"></i>${area}</label>
           ${i<2?'<button class="add-kr">＋ 핵심 결과</button>':''}<button class="expand-goal" title="넓게 쓰기" aria-label="${area} ${label} 넓게 쓰기"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 3h6v6M17 3l-6 6M9 17H3v-6m0 6 6-6"/></svg></button><button class="goal-status" data-okr-status><i></i><span></span></button></header>
           <textarea rows="1" id="okr-${scope}-${area}" aria-label="${area} ${label}" placeholder="${hint}"></textarea><label class="sentence" aria-hidden="true" for="okr-${scope}-${area}"></label>
           ${i<2?'<div class="results"></div>':''}
@@ -145,7 +145,7 @@
   }
   function summary() {
     const date=selectedDate || new Date()
-    Array.from(totals.children).forEach((panel,i)=>{
+    Array.from(host.querySelectorAll('.period-meter')).forEach((panel,i)=>{
       const key=MinishCore.periodKey(periods[i][0],date)
       const {total,percent,measured}=progress(key)
       panel.querySelector('strong').textContent=total?percent+'%':'미입력'
@@ -173,7 +173,7 @@
     btn.dataset.status=status
     btn.className='goal-status goal-status-'+status
     btn.querySelector('span').textContent=STATUS[status].label
-    btn.setAttribute('aria-label',section.dataset.area+' '+section.querySelector('label').textContent+' 상태 변경, '+STATUS[status].label)
+    btn.setAttribute('aria-label',section.dataset.area+' '+section.dataset.caption+' 상태 변경, '+STATUS[status].label)
     const list=section.querySelector('.results')
     if(!list) return
     const results=goal.results || {}
@@ -201,11 +201,15 @@
     const d=selectedDate || new Date()
     timeline(d)
     const labels=dateLabels(d)
-    const captions=[d.getFullYear()+'년 연간 목표',Math.ceil((d.getMonth()+1)/3)+'분기 목표',(d.getMonth()+1)+'월 계획',labels.week[0].split('년 ')[1]+' 실행']
+    const captions=[d.getFullYear()+'년',Math.ceil((d.getMonth()+1)/3)+'분기',(d.getMonth()+1)+'월',labels.week[0].split('년 ')[1]]
+    Array.from(host.children).forEach((card,i)=>{
+      card.querySelector('.period-date').textContent=captions[i]
+      if(i>=2)card.querySelector('.period-range').textContent=labels[periods[i][0]][1]
+    })
     host.querySelectorAll('section').forEach(section=>{
       const scope=section.dataset.scope
       section.dataset.key=MinishCore.periodKey(scope,d)
-      section.querySelector('header label').textContent=captions[periods.findIndex(p=>p[0]===scope)]
+      section.dataset.caption=names[periods.findIndex(p=>p[0]===scope)]+' '+labels[scope][0]
       const el=section.querySelector('textarea')
       const value=getGoal(section).text || ''
       if(el.value!==value) el.value=value
@@ -252,15 +256,15 @@
   }
   function expand(section){
     source=section.querySelector('textarea')
-    editor.querySelector('h2').textContent=section.dataset.area+' / '+section.querySelector('label').textContent
+    editor.querySelector('h2').textContent=section.dataset.area+' / '+section.dataset.caption
     const context=editor.querySelector('div')
     context.replaceChildren()
-    for(const parent of section.parentNode.querySelectorAll('section')){
+    for(const parent of host.querySelectorAll('section[data-area="'+section.dataset.area+'"]')){
       if(parent===section)break
       const text=getGoal(parent).text
       if(!text?.trim())continue
       const p=document.createElement('p')
-      p.textContent=parent.querySelector('label').textContent+'   '+text
+      p.textContent=parent.dataset.caption+'   '+text
       context.append(p)
     }
     draft.value=source.value
