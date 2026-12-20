@@ -181,6 +181,8 @@
     chartWeeks=C.spendingWeeks(filteredWeeklyEntries(),chartWeeks.at(-1).from)
     const selection=data.dashboardExpenseCategories||{},ids=[...new Set([...state.categories.map(c=>c.id),...state.entries.filter(e=>!e.deleted&&e.type==='expense').map(e=>e.categoryId)])]
     const categoryNames=new Map(state.categories.map(c=>[c.id,c.name]))
+    $('expenseToggle').hidden=!ids.length
+    $('expenseToggle').textContent=ids.every(id=>selection[id]!==false)?'전체 해제':'전체 선택'
     $('financeExpenseFilters').innerHTML=ids.map(id=>`<label><input type="checkbox" data-expense-category="${escape(id)}" ${selection[id]===false?'':'checked'}><span>${escape(categoryNames.get(id)||'카테고리 없음')}</span></label>`).join('')||'<span class="feature-help">지출 카테고리가 없어요.</span>'
     $('financeCategoryWeek').innerHTML=chartWeeks.map(w=>`<option value="${w.key}">${w.from} ~ ${w.to}</option>`).join('')
     const width=Math.max(260,$('financeChart').clientWidth),left=58,right=12,top=18,bottom=166

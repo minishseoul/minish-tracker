@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
-  <link rel="stylesheet" href="goals.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="goals.css?v=18">
   <link rel="stylesheet" href="wellness.css?v=17">
   <link rel="stylesheet" href="integration.css?v=16">
   <link rel="stylesheet" href="design-system.css?v=24">
@@ -85,20 +85,7 @@
 
       <section class="main-view goals-view" id="goalsView" aria-labelledby="okrTitle">
         <div class="okr-workspace">
-          <header class="okr-heading">
-            <h1 id="okrTitle">OKR</h1>
-            <div class="okr-date-controls">
-              <label for="okrDate">기준 날짜</label>
-              <input id="okrDate" type="date" min="1900-01-01" max="9999-12-31">
-              <button type="button" id="okrToday">오늘</button>
-            </div>
-            <nav class="okr-jumps" aria-label="OKR 기간으로 이동">
-              <button type="button" data-okr-jump="year" aria-controls="okr-year">연도<span aria-hidden="true">↓</span></button>
-              <button type="button" data-okr-jump="quarter" aria-controls="okr-quarter">분기<span aria-hidden="true">↓</span></button>
-              <button type="button" data-okr-jump="month" aria-controls="okr-month">월<span aria-hidden="true">↓</span></button>
-              <button type="button" data-okr-jump="week" aria-controls="okr-week">주차<span aria-hidden="true">↓</span></button>
-            </nav>
-          </header>
+          <header class="okr-heading"><h1 id="okrTitle"></h1><button id="okrToday">오늘</button><nav id="okrNav" aria-label="기간 변경"></nav></header><div id="okrTotals"></div>
           <div id="okrPeriods"></div>
         </div>
       </section>
@@ -239,7 +226,7 @@
           <div class="finance-summary" id="financeSummary"></div>
           <div class="finance-filter"><label for="financeCategoryWeek">카테고리 집계 주차</label><select id="financeCategoryWeek" aria-label="카테고리 지출 집계 주차"></select></div>
           <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><h2>주차별 카테고리 지출</h2></div></div><p class="feature-help">월요일부터 일요일까지 집계합니다.</p><div class="category-spending-summary"><div><span id="financeWeekCategoriesRange"></span><strong id="financeWeekCategoriesTotal">0원</strong></div></div><ul id="financeWeekCategories" class="category-spending-list" aria-label="선택 주 카테고리별 지출"></ul></article>
-          <article class="review-panel finance-chart-panel"><div class="review-panel-header"><div><h2>주차별 쓴 돈</h2></div><span class="feature-help">최근 8주 / 날짜를 눌러 주간 내역 확인</span></div><p class="feature-help">선택한 카테고리만 주간 그래프와 합계에 반영됩니다.</p><div id="financeExpenseFilters" class="expense-category-filters" aria-label="주간 지출 카테고리 선택"></div><div id="financeChart" class="finance-chart" role="group" aria-label="주차별 지출 그래프"></div></article>
+          <article class="review-panel finance-chart-panel"><div class="review-panel-header"><div><h2>주차별 쓴 돈</h2></div><span class="feature-help">최근 8주 / 날짜를 눌러 주간 내역 확인</span></div><p class="feature-help">선택한 카테고리만 주간 그래프와 합계에 반영됩니다.</p><button type="button" id="expenseToggle" hidden>전체 선택</button><div id="financeExpenseFilters" class="expense-category-filters" aria-label="주간 지출 카테고리 선택"></div><div id="financeChart" class="finance-chart" role="group" aria-label="주차별 지출 그래프"></div></article>
           <article class="review-panel finance-category-panel"><div class="review-panel-header"><div><span class="review-panel-kicker">MONTHLY CATEGORIES</span><h2>카테고리별 쓴 돈</h2></div><span id="financeCategoryMonth" class="feature-help"></span></div><div class="category-spending-summary"><div><span>선택 월 총 지출</span><strong id="financeCategoryTotal">0원</strong></div><span id="financeCategoryCount"></span></div><ul id="financeCategorySpending" class="category-spending-list" aria-label="선택 월 카테고리별 지출"></ul></article>
           <article class="review-panel finance-transactions"><div class="review-panel-header"><div><h2 id="financeListTitle">이번 달 내역</h2></div><div class="finance-list-actions"><strong id="financeSearchTotal" hidden aria-live="polite"></strong><button id="financeTrash" class="today-btn">휴지통</button></div></div><div id="financeList"></div></article>
           <p class="finance-status" id="financeStatus" role="status">가계부 저장소 확인 중…</p>
@@ -548,14 +535,14 @@
   <script src="supabase-config.js?v=4"></script>
   <script src="minish-core.js?v=20"></script>
   <script src="platform.js?v=24"></script>
-  <script src="goals.js?v=21"></script>
+  <script src="goals.js?v=22"></script>
   <script src="wellness-tips.js?v=18"></script>
   <script src="wellness.js?v=23"></script>
-  <script src="renderer.js?v=25"></script>
+  <script src="renderer.js?v=26"></script>
   <script src="challenge-calendar.js?v=1"></script>
   <script src="challenges.js?v=7"></script>
   <script src="health.js?v=15"></script>
-  <script src="finance.js?v=23"></script>
+  <script src="finance.js?v=24"></script>
   <script src="dictionary-search.js?v=15"></script>
   <script src="dictionary.js?v=15"></script>
   <script src="integration.js?v=18"></script>

@@ -1,188 +1,89 @@
-.goals-view {
-  --okr-ink: #173251;
-  --okr-muted: #4b6380;
-  --okr-blue: #2662bf;
-  --okr-line: #dce7f6;
-  --okr-field: #f7faff;
-  color: var(--okr-ink);
+.dashboard-objectives .dashboard-goal-scopes {grid-template-columns:repeat(2,minmax(0,1fr))}
+.dashboard-objectives .dashboard-goal-row > p {white-space:pre-line;overflow-wrap:anywhere;line-height:1.45}
+.okr-workspace{width:min(100%,1310px);margin:auto auto 0;margin-top:0;color:#142e51;padding:0 3px 32px;container-type:inline-size}
+.okr-heading,#okrNav,#okrNav div,#okrTotals section div,#okrPeriods h2,#okrPeriods header,.results [data-id]>div{display:flex;align-items:center;gap:8px}
+.okr-heading{flex-wrap:wrap;position:sticky;top:0;z-index:2;background:#f5f9ff;padding:12px 0}
+.okr-heading h1{font-size:24px;letter-spacing:-.05em;margin:0 auto 0 0}
+.okr-heading button,.okr-heading select,.add-kr,.results button{border:none;background:transparent;font:inherit;font-size:13px;font-weight:650;color:#235399;cursor:pointer;min-height:38px}
+#okrToday,#okrNav div{border:1px solid #ccdbef;background:white;border-radius:11px;gap:0}
+#okrToday{padding:0 14px}
+#okrNav div{justify-content:space-between}
+#okrNav button,.results button{font-size:20px;width:31px;border-radius:9px}
+#okrNav select{appearance:none;text-align:center;flex:1;min-width:0;color:#183b6b}
+.okr-heading button:hover,#okrNav select:hover,.add-kr:hover{background:#e6efff}
+#okrTotals,#okrPeriods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+#okrTotals section{background:linear-gradient(118deg,#133672,#2455ab);color:white;padding:18px 22px;border-radius:16px}
+#okrTotals section+section{background:white;color:#183a70;border:1px solid #cfdef2}
+#okrTotals div,#okrPeriods header{justify-content:space-between}
+#okrTotals strong{font-size:24px}
+#okrTotals progress{display:block;width:100%;height:7px;appearance:none;margin:13px 0 8px}
+#okrTotals progress::-webkit-progress-bar{background:#ffffff38;border-radius:6px;overflow:hidden}
+#okrTotals progress::-webkit-progress-value{background:#96dcff}
+#okrTotals section+section progress::-webkit-progress-bar{background:#e1ebfb}
+#okrTotals section+section progress::-webkit-progress-value{background:#3773ea}
+#okrTotals small{font-size:12px}
+#okrPeriods{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+#okrPeriods article{--accent:#275fc2;--tint:#eff5ff;background:white;border:1px solid #dae5f4;border-radius:18px;overflow:hidden;box-shadow:0 5px 16px #183d7308;padding-bottom:14px}
+#okrPeriods article:nth-child(2){--accent:#7350ae;--tint:#f5f1fe}
+#okrPeriods article:nth-child(3){--accent:#197562;--tint:#eaf8f4}
+#okrPeriods h2{font-size:19px;margin:0;padding:13px 16px;color:var(--accent);background:var(--tint)}
+#okrPeriods section{position:relative;margin:0 13px 0 25px;padding:12px 0 6px 16px}
+#okrPeriods section:before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid #dce5f1}
+#okrPeriods section:first-of-type:before{top:29px}
+#okrPeriods section:last-child:before{bottom:auto;height:30px}
+#okrPeriods section:after{content:'';position:absolute;left:-5px;top:25px;width:8px;height:8px;border-radius:50%;border:2px solid var(--accent);background:white}
+#okrPeriods section:first-of-type:after{background:var(--accent);box-shadow:0 0 0 4px var(--tint)}
+#okrPeriods header label{color:var(--accent);font-size:14px;font-weight:750}
+#okrPeriods section:first-of-type header label{font-size:16px}
+#okrPeriods .goal-status{color:#435c79}
+#okrPeriods textarea,.results input{display:block;width:100%;min-width:0;resize:none;overflow:hidden;border:1px solid transparent;border-radius:8px;background:#f6f9fd;color:#152d4c;font:inherit;font-size:15px;line-height:1.55;padding:9px;margin:4px 0}
+#okrPeriods textarea::placeholder{color:#62758c}
+#okrPeriods section:first-of-type>textarea{font-weight:650;font-size:16px}
+#okrPeriods textarea:focus,.results input:focus{outline:2px solid var(--accent);background:white}
+.add-kr{color:var(--accent);padding:0 6px;border-radius:8px}
+.results [data-id]{border-bottom:1px solid #e1e9f6;padding:5px 0 8px;font-size:12px;color:#495e79}
+.results b,.results strong{flex:none;color:var(--accent)}
+.results label{display:flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}
+#okrPeriods .results textarea,.results input{padding:5px;font-size:14px}
+.results input::-webkit-inner-spin-button{appearance:none}
+@container(max-width:930px){
+ #okrNav{width:100%;display:grid;grid-template-columns:repeat(3,1fr) 2fr}
+ #okrPeriods{grid-template-columns:1fr}
 }
-.okr-workspace {
-  width: min(100%, 920px);
-  margin: 0 auto;
-  padding: 2px 2px 24px;
+@container(max-width:680px){
+ #okrNav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #okrNav div:last-child{grid-column:1/-1}
+ #okrNav button{width:24px}
+ #okrNav select{font-size:12px}
+ .okr-heading{padding:6px 0}
+ .okr-heading h1{font-size:21px}
+ #okrTotals{gap:6px}
+ #okrTotals section{padding:12px;font-size:13px}
+ #okrTotals section div{display:grid;gap:4px}
+ #okrTotals small{font-size:11px}
+ #okrPeriods textarea,#okrPeriods .results textarea,.results input{font-size:16px}
+ #okrPeriods section{margin-left:16px;padding-left:13px}
 }
-.okr-heading {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px 20px;
-  margin-bottom: 16px;
-  padding: 18px 22px 10px;
-  border: 1px solid #d0e1f8;
-  border-radius: 18px;
-  background: linear-gradient(120deg, #fcfdff, #e8f1fe);
+#okrPeriods header{gap:3px}
+#okrPeriods header label{margin-right:auto}
+.expand-goal{display:grid;place-items:center;min-width:32px;height:36px;border:none;background:transparent;color:#4b6482;cursor:pointer}
+.expand-goal:hover{background:var(--tint);border-radius:8px}
+#okrPeriods textarea{scroll-margin-block:180px 110px;line-height:1.65}
+#okrPeriods section>textarea:focus{min-height:128px}
+.okr-editor{margin:auto;width:min(700px,95vw);border:none;border-radius:19px;padding:22px;color:#173456;box-shadow:0 20px 90px #142e5130}
+.okr-editor::backdrop{background:#10214369;backdrop-filter:blur(4px)}
+.okr-editor header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.okr-editor h2{font-size:18px}
+.okr-editor button{background:#215bc1;color:white;border:none;border-radius:10px;min-height:41px;padding:0 18px;font:inherit;cursor:pointer}
+.okr-editor div{max-height:20dvh;overflow:auto;color:#44618a;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.okr-editor p{margin:10px 0}
+.okr-editor textarea{width:100%;margin-top:14px;padding:14px;border-radius:12px;border:1px solid #bcd2f4;background:#f8fbff;color:#173456;font:inherit;font-size:17px;line-height:1.8;height:min(44dvh,410px);resize:vertical}
+@container(max-width:380px){
+ #okrNav div:first-child select{font-size:12px!important;padding:0}
+ #okrNav{grid-template-columns:1.25fr 1fr 1fr}
+ #okrNav button{width:22px;padding:0}
 }
-.okr-heading h1 {
-  margin: 0;
-  font-size: 28px;
-  letter-spacing: -.04em;
-}
-.okr-date-controls {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  color: var(--okr-muted);
-  font-size: 12px;
-  font-weight: 650;
-}
-.okr-date-controls input,
-.okr-date-controls button {
-  min-height: 44px;
-  min-width: 0;
-  padding: 0 8px;
-  border: 1px solid #a7bfde;
-  border-radius: 9px;
-  color: var(--okr-ink);
-  background: #fff;
-  font: inherit;
-}
-.okr-date-controls input { font-size: 16px; }
-.okr-date-controls button { padding-inline: 12px; cursor: pointer; color: var(--okr-blue); }
-.okr-jumps {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 6px;
-  border-top: 1px solid var(--okr-line);
-  padding-top: 3px;
-}
-.okr-jumps button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--okr-blue);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 680;
-  cursor: pointer;
-}
-.okr-jumps button span { color: var(--okr-muted); }
-.okr-jumps button:hover,.okr-date-controls button:hover { background: #edf4ff; }
-#okrPeriods { display: grid; gap: 16px; }
-.okr-period {
-  border: 1px solid var(--okr-line);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 2px 10px #25436508;
-  scroll-margin-top: 12px;
-}
-.okr-period-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  border-bottom: 1px solid #eaf0f8;
-  border-radius: 16px 16px 0 0;
-  background: #f7faff;
-}
-#okr-year .okr-period-heading,#okr-quarter .okr-period-heading { background: #edf4ff; }
-.okr-period-type {
-  display: block;
-  color: var(--okr-blue);
-  font-size: 12px;
-  font-weight: 730;
-}
-.okr-period-heading h2 {
-  margin: 3px 0 4px;
-  font-size: 22px;
-  line-height: 1.25;
-  letter-spacing: -.03em;
-}
-.okr-period-heading h2:focus-visible { outline: 2px solid var(--okr-blue); outline-offset: 2px; border-radius: 4px; }
-.okr-period-range { margin: 0; color: var(--okr-muted); font-size: 12px; line-height: 1.45; }
-.okr-progress {
-  display: grid;
-  gap: 5px;
-  align-content: center;
-  flex: 0 0 140px;
-  min-width: 0;
-}
-.okr-progress > div { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-.okr-progress span,.okr-progress-count { color: var(--okr-muted); font-size: 12px; }
-.okr-progress-count { margin: 0; line-height: 1.4; }
-.okr-progress strong { color: var(--okr-blue); font-size: 22px; font-variant-numeric: tabular-nums; }
-.okr-progress progress {
-  appearance: none;
-  width: 100%;
-  height: 5px;
-  overflow: hidden;
-  border: 0;
-  border-radius: 10px;
-  background: #d5e4f9;
-}
-.okr-progress progress::-webkit-progress-bar { background: #d5e4f9; }
-.okr-progress progress::-webkit-progress-value { background: #3975cc; border-radius: 10px; }
-.okr-progress progress::-moz-progress-bar { background: #3975cc; border-radius: 10px; }
-.okr-period-fields { display: grid; padding: 0 20px; }
-.okr-objective {
-  display: grid;
-  grid-template-columns: 100px minmax(0, 1fr) auto;
-  gap: 8px 14px;
-  align-items: start;
-  min-width: 0;
-  padding: 13px 0;
-}
-.okr-objective + .okr-objective { border-top: 1px solid #edf1f7; }
-.okr-objective .goal-area-label { min-height: 36px; font-size: 13px; font-weight: 730; }
-.okr-objective textarea {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  min-height: 70px;
-  margin: 0;
-  padding: 10px 12px;
-  resize: none;
-  overflow: hidden;
-  border: 1px solid #a7bfde;
-  border-radius: 9px;
-  color: var(--okr-ink);
-  background: var(--okr-field);
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.5;
-}
-.okr-objective textarea::placeholder { color: #546c89; opacity: 1; }
-.okr-objective textarea:focus { background: #fff; border-color: var(--okr-blue); }
-.goals-view .okr-objective .goal-status {
-  justify-content: flex-start;
-  width: 89px;
-  min-height: 44px;
-  color: var(--okr-muted);
-}
-.goals-view .okr-objective .goal-status:disabled { opacity: 1; color: var(--okr-muted); }
-.dashboard-objectives .dashboard-goal-scopes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.dashboard-objectives .dashboard-goal-row > p { white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
-
-@media (max-width: 760px) {
-  .okr-heading { padding: 13px 13px 6px; gap: 10px; }
-  .okr-heading h1 { font-size: 24px; }
-  .okr-date-controls { gap: 4px; }
-  .okr-date-controls label { width: 100%; }
-  .okr-period { scroll-margin-top: 56px; }
-  .okr-period-heading { padding: 14px; }
-  .okr-period-heading h2 { font-size: 19px; }
-  .okr-progress { flex-basis: 115px; }
-  .okr-progress strong { font-size: 20px; }
-  .okr-period-fields { padding: 0 12px; }
-  .okr-objective { grid-template-columns: minmax(0, 1fr) auto; padding: 8px 0 11px; }
-  .okr-objective .goal-area-label { align-self: center; }
-  .okr-objective textarea { grid-column: 1 / -1; grid-row: 2; }
-  .okr-objective .goal-status { grid-column: 2; grid-row: 1; }
+@container(min-width:931px){
+ #okrPeriods{grid-template-rows:repeat(5,auto);row-gap:0;align-items:stretch}
+ #okrPeriods article{display:grid;grid-row:span 5;grid-template-rows:subgrid}
 }

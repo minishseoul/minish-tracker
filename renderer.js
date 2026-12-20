@@ -765,8 +765,8 @@ function renderGoalDashboard(date) {
   const year = date.getFullYear(), quarter = Math.floor(date.getMonth()/3)+1
   const periods = [['year',`${year}년`], ['quarter',`${quarter}분기`]]
   scopes.innerHTML=periods.map(([scope,label])=>{
-    const {total, done, percent} = MinishGoals.progress(MinishCore.periodKey(scope,date))
-    return `<div><span>${label}</span><strong>${total ? percent+'%' : '-'}</strong><small>${total ? `${done} / ${total} 달성 또는 양호` : '작성한 목표 없음'}</small></div>`
+    const {total, done, percent, measured} = MinishGoals.progress(MinishCore.periodKey(scope,date))
+    return `<div><span>${label}</span><strong>${total ? percent+'%' : '-'}</strong><small>${measured ? '영역별 진척도 평균' : total ? `${done} / ${total} 달성 또는 양호` : '작성한 목표 없음'}</small></div>`
   }).join('')
   const key = getWeekKey(date)
   const weekProgress = MinishGoals.progress(key)
@@ -1430,6 +1430,14 @@ async function save() {
 // ─── Event Wiring ────────────────────────────────────────────────
 
 function wire() {
+  document.getElementById('expenseToggle').onclick=()=>{
+    const boxes=Array.from(document.querySelectorAll('#financeExpenseFilters [data-expense-category]'))
+    const checked=boxes.some(box=>!box.checked)
+    data.dashboardExpenseCategories??={}
+    for(const box of boxes)data.dashboardExpenseCategories[box.dataset.expenseCategory]=checked
+    save()
+    renderReview()
+  }
   for(const id of ['dashboardWeeklySpending','financeExpenseFilters'])document.getElementById(id).addEventListener('change',event=>{
     const input=event.target;if(!input.matches('[data-expense-category]'))return
     data.dashboardExpenseCategories??={};data.dashboardExpenseCategories[input.dataset.expenseCategory]=input.checked

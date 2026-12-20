@@ -1,11 +1,10 @@
 (() => {
   const view = document.getElementById('goalsView')
-  const dateInput = document.getElementById('okrDate')
   const periods = [
-    {scope:'year', label:'연도', progress:true},
-    {scope:'quarter', label:'분기', progress:true},
-    {scope:'month', label:'월'},
-    {scope:'week', label:'주차'}
+    ['year','연간 목표','올해 이루고 싶은 변화'],
+    ['quarter','분기 목표','이번 분기에 만들 성과'],
+    ['month','월간 계획','이번 달에 끝낼 일'],
+    ['week','주간 실행','이번 주에 할 일']
   ]
   const areas = ['Work', 'Music', 'Health']
   const symbols = {Work:'✳', Music:'♫', Health:'✿'}
@@ -43,136 +42,222 @@
     return status === 1 || status === 2
   }
 
-  function progress(key) {
-    const goals = areas.map(area => data.okr[key]?.areas?.[area]).filter(goal => goal?.text?.trim())
-    const done = goals.filter(goal => isComplete(MinishCore.goalStatus(goal))).length
-    return {total:goals.length, done, percent:goals.length ? Math.round(done / goals.length * 100) : 0}
-  }
-
   function fitText(input) {
     if (!input.clientWidth) return
     input.style.height = 'auto'
     input.style.height = `${input.scrollHeight + input.offsetHeight - input.clientHeight}px`
   }
 
-  function showStatus(row, goal, title) {
-    const button = row.querySelector('[data-okr-status]')
-    const written = Boolean(goal?.text?.trim())
-    const status = written ? MinishCore.goalStatus(goal) : 0
-    button.className = `goal-status goal-status-${status}`
-    button.dataset.status = status
-    button.disabled = !written
-    button.querySelector('span').textContent = STATUS[status].label
-    button.setAttribute('aria-label', `${title} ${row.dataset.okrArea} 상태 ${STATUS[status].label}, 눌러서 변경`)
+  const host = document.getElementById('okrPeriods')
+  const nav = document.getElementById('okrNav')
+  const totals = document.getElementById('okrTotals')
+  const average = values => values.reduce((a,b)=>a+b,0) / (values.length || 1)
+  function score(goal) {
+    const results = Object.values(goal?.results || {}).filter(r=>r.name.trim() && Number(r.target)>0)
+    if (results.length) return {measured:true, value:average(results.map(r=>Math.min(1,Number(r.actual)/Number(r.target))))}
+    if (goal?.text?.trim()) return {measured:false,value:Number(isComplete(MinishCore.goalStatus(goal)))}
+    return null
+  }
+  function progress(key) {
+    const scores = areas.map(area=>score(data.okr[key]?.areas?.[area])).filter(Boolean)
+    return {total:scores.length,done:scores.filter(s=>s.value===1).length,
+      measured:scores.some(s=>s.measured),percent:Math.round(100*average(scores.map(s=>s.value)))}
   }
 
-  function showProgress(section) {
-    const summary = section.querySelector('.okr-progress')
-    if (!summary) return
-    const {total, done, percent} = progress(section.dataset.okrKey)
-    summary.querySelector('strong').textContent = total ? `${percent}%` : '-'
-    summary.querySelector('.okr-progress-count').textContent = total ? `${done} / ${total} 달성 또는 양호` : '작성한 목표 없음'
-    const bar = summary.querySelector('progress')
-    bar.value = percent
-    bar.hidden = !total
-  }
+  nav.innerHTML = periods.map(([scope,label],i)=>`
+    <div data-step="${i}"><button aria-label="이전 ${label}">‹</button>
+    <select aria-label="${label} 기간"></select><button aria-label="다음 ${label}">›</button></div>`).join('')
+  totals.innerHTML = ['연간','분기'].map(label=>`<section><div><b>${label} 진척도</b><strong></strong></div>
+    <progress max="100" aria-label="${label} 진척도"></progress><small></small></section>`).join('')
+  host.innerHTML = areas.map(area=>`
+    <article class="goal-area-${area.toLowerCase()}">
+      <h2><span class="goal-area-symbol" aria-hidden="true">${symbols[area]}</span>${area}</h2>
+      ${periods.map(([scope,label,hint],i)=>`
+        <section data-scope="${scope}" data-area="${area}">
+          <header><label for="okr-${scope}-${area}"></label>
+          <button class="expand-goal" title="넓게 쓰기" aria-label="${area} ${label} 넓게 쓰기"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 3h6v6M17 3l-6 6M9 17H3v-6m0 6 6-6"/></svg></button><button class="goal-status" data-okr-status><i></i><span></span></button></header>
+          <textarea rows="1" id="okr-${scope}-${area}" aria-label="${area} ${label}" placeholder="${hint}"></textarea>
+          ${i<2?'<div class="results"></div><button class="add-kr">＋ 핵심 결과</button>':''}
+        </section>`).join('')}
+    </article>`).join('')
 
-  function render() {
-    const date = selectedDate || new Date()
-    dateInput.value = toDK(date)
-    const labels = dateLabels(date)
-    for (const {scope} of periods) {
-      const section = document.getElementById(`okr-${scope}`)
-      const key = MinishCore.periodKey(scope, date)
-      const [title, range] = labels[scope]
-      section.dataset.okrKey = key
-      section.querySelector('h2').textContent = title
-      section.querySelector('.okr-period-range').textContent = range
-      for (const row of section.querySelectorAll('[data-okr-area]')) {
-        const goal = data.okr[key]?.areas?.[row.dataset.okrArea]
-        const input = row.querySelector('textarea')
-        const text = goal?.text || ''
-        if (input.value !== text) {
-          const start = input.selectionStart, end = input.selectionEnd
-          input.value = text
-          if (input === document.activeElement) input.setSelectionRange(start, end)
-        }
-        fitText(input)
-        showStatus(row, goal, title)
-      }
-      showProgress(section)
+  function changePeriod(i,value,relative) {
+    const d = new Date(selectedDate || new Date())
+    const day = d.getDate()
+    if(i===3) d.setDate(day+(relative?value*7:value-day))
+    else {
+      d.setDate(1)
+      if(i===0) d.setFullYear(relative?d.getFullYear()+value:value)
+      if(i===1) d.setMonth(relative?d.getMonth()+3*value:value*3+d.getMonth()%3)
+      if(i===2) d.setMonth(relative?d.getMonth()+value:value)
+      d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))
+    }
+    if(d.getFullYear()<1900 || d.getFullYear()>9999) return
+    selectedDate=d
+    render()
+  }
+  nav.onclick = e=>{
+    const b=e.target.closest('button')
+    if(b) changePeriod(+b.parentNode.dataset.step,b.previousElementSibling?1:-1,true)
+  }
+  nav.onchange = e=>changePeriod(+e.target.parentNode.dataset.step,+e.target.value,false)
+  document.getElementById('okrToday').onclick=()=>{selectedDate=null;render()}
+  function timeline(d) {
+    const year=d.getFullYear(), month=d.getMonth()
+    document.getElementById('okrTitle').textContent=year+'년 연간 OKR'
+    const selects=nav.querySelectorAll('select')
+    selects.forEach(s=>s.replaceChildren())
+    for(let y=Math.max(1900,year-10);y<=Math.min(9999,year+10);y++) selects[0].add(new Option(y+'년',y,false,y===year))
+    for(let q=0;q<4;q++) selects[1].add(new Option((q+1)+'분기',q,false,q===Math.floor(month/3)))
+    for(let m=0;m<12;m++) selects[2].add(new Option((m+1)+'월',m,false,m===month))
+    for(let n=1;n<=new Date(year,month+1,0).getDate();n++){
+      const t=new Date(year,month,n)
+      if(n!==1 && t.getDay()!==1) continue
+      const match=MinishCore.weekKey(t)===MinishCore.weekKey(d)
+      selects[3].add(new Option(dateLabels(t).week[1],n,false,match))
     }
   }
-
-  function write(row, text, status) {
-    const section = row.closest('.okr-period')
-    const key = section.dataset.okrKey, area = row.dataset.okrArea
-    const entry = data.okr[key] ||= {}
-    entry.areas ||= {}
-    const goal = entry.areas[area] = {...entry.areas[area], text, status, done:isComplete(status)}
-    showStatus(row, goal, section.querySelector('h2').textContent)
-    showProgress(section)
+  function summary() {
+    const date=selectedDate || new Date()
+    Array.from(totals.children).forEach((panel,i)=>{
+      const key=MinishCore.periodKey(periods[i][0],date)
+      const {total,percent,measured}=progress(key)
+      panel.querySelector('strong').textContent=total?percent+'%':'미입력'
+      panel.querySelector('progress').value=percent
+      panel.querySelector('small').textContent=measured?'영역별 평균 (핵심 결과가 없으면 달성 또는 양호 기준)':'작성한 목표 중 달성 또는 양호 비율'
+    })
+  }
+  function getGoal(section) {
+    return data.okr[section.dataset.key]?.areas?.[section.dataset.area] || {}
+  }
+  function saveGoal(section,patch) {
+    const record=data.okr[section.dataset.key] ||= {}
+    record.areas ||= {}
+    record.areas[section.dataset.area]={...getGoal(section),...patch}
+    refresh(section)
+    summary()
     debounceSave()
   }
-
-  const host = document.getElementById('okrPeriods')
-  host.innerHTML = periods.map(({scope,label,progress}) => `
-    <section class="okr-period" id="okr-${scope}" aria-labelledby="okr-${scope}-title">
-      <header class="okr-period-heading">
-        <div>
-          <span class="okr-period-type">${label}</span>
-          <h2 id="okr-${scope}-title" tabindex="-1"></h2>
-          <p class="okr-period-range"></p>
-        </div>
-        ${progress ? `<div class="okr-progress">
-          <div><span>진척도</span><strong></strong></div>
-          <progress max="100" value="0" aria-label="${label} OKR 진척도"></progress>
-          <p class="okr-progress-count"></p>
-        </div>` : ''}
-      </header>
-      <div class="okr-period-fields">${areas.map(area => `
-        <div class="okr-objective goal-area-${area.toLowerCase()}" data-okr-area="${area}">
-          <label class="goal-area-label" id="okr-${scope}-${area}-label" for="okr-${scope}-${area}"><span class="goal-area-symbol" aria-hidden="true">${symbols[area]}</span>${area}</label>
-          <textarea id="okr-${scope}-${area}" rows="2" aria-labelledby="okr-${scope}-title okr-${scope}-${area}-label" placeholder="${progress ? '목표와 달성 기준을 문장으로 적어보세요.' : '이 기간에 만들 결과를 적어보세요.'}"></textarea>
-          <button type="button" class="goal-status" data-okr-status disabled><i aria-hidden="true"></i><span>기록 없음</span></button>
-        </div>`).join('')}</div>
-    </section>`).join('')
-
-  host.addEventListener('input', event => {
-    const input = event.target
-    if (!input.matches('textarea')) return
-    const row = input.closest('[data-okr-area]')
-    const status = input.value.trim() ? Number(row.querySelector('[data-okr-status]').dataset.status) : 0
-    write(row, input.value, status)
-    fitText(input)
-  })
-  host.addEventListener('click', event => {
-    const button = event.target.closest('[data-okr-status]')
-    if (!button || button.disabled) return
-    const row = button.closest('[data-okr-area]')
-    write(row, row.querySelector('textarea').value, (Number(button.dataset.status) + 1) % 5)
-  })
-  dateInput.addEventListener('change', () => {
-    if (dateInput.validity.valid && dateInput.value) selectedDate = new Date(`${dateInput.value}T12:00:00`)
-    render()
-  })
-  document.getElementById('okrToday').addEventListener('click', () => {
-    selectedDate = null
-    render()
-  })
-  view.querySelector('.okr-jumps').addEventListener('click', event => {
-    const button = event.target.closest('[data-okr-jump]')
-    if (!button) return
-    const section = document.getElementById(button.getAttribute('aria-controls'))
-    section.scrollIntoView({block:'start'})
-    section.querySelector('h2').focus({preventScroll:true})
-  })
-  let width = 0
-  new ResizeObserver(([entry]) => {
-    if (entry.contentRect.width === width) return
-    width = entry.contentRect.width
-    host.querySelectorAll('textarea').forEach(fitText)
-  }).observe(host)
-
-  window.MinishGoals = {areas, isComplete, monthWeekLabel, progress, render, setDate:date => { selectedDate = date }}
+  function refresh(section) {
+    const goal=getGoal(section)
+    const btn=section.querySelector('[data-okr-status]')
+    btn.disabled=!goal.text?.trim()
+    const status=btn.disabled?0:MinishCore.goalStatus(goal)
+    btn.dataset.status=status
+    btn.className='goal-status goal-status-'+status
+    btn.querySelector('span').textContent=STATUS[status].label
+    btn.setAttribute('aria-label',section.dataset.area+' '+section.querySelector('label').textContent+' 상태 변경, '+STATUS[status].label)
+    const list=section.querySelector('.results')
+    if(!list) return
+    const results=goal.results || {}
+    for(const row of Array.from(list.children)) if(!results[row.dataset.id]) row.remove()
+    Object.entries(results).forEach(([id,result],i)=>{
+      let row=Array.from(list.children).find(item=>item.dataset.id===id)
+      if(!row) {
+        row=document.createElement('div')
+        row.dataset.id=id
+        row.innerHTML=`<div><b></b><textarea data-field="name" aria-label="핵심 결과" rows="1" placeholder="측정 항목과 단위"></textarea><button aria-label="핵심 결과 삭제">×</button></div>
+          <div><label>실적<input type="number" min="0" step="any" inputmode="decimal" data-field="actual"></label>
+          <label>목표<input type="number" min="0" step="any" inputmode="decimal" data-field="target"></label><strong></strong></div>`
+        list.append(row)
+      }
+      row.querySelector('b').textContent='KR '+(i+1)
+      row.querySelectorAll('[data-field]').forEach(el=>{
+        const value=result[el.dataset.field]
+        if(el.value!==String(value)) el.value=value
+        if(el.tagName==='TEXTAREA') fitText(el)
+      })
+      row.querySelector('strong').textContent=result.target>0 && result.name.trim()?Math.min(100,Math.round(100*result.actual/result.target))+'%':''
+    })
+  }
+  function render() {
+    const d=selectedDate || new Date()
+    timeline(d)
+    const labels=dateLabels(d)
+    const captions=[d.getFullYear()+'년 연간 목표',Math.ceil((d.getMonth()+1)/3)+'분기 목표',(d.getMonth()+1)+'월 계획',labels.week[0].split('년 ')[1]+' 실행']
+    host.querySelectorAll('section').forEach(section=>{
+      const scope=section.dataset.scope
+      section.dataset.key=MinishCore.periodKey(scope,d)
+      section.querySelector('header label').textContent=captions[periods.findIndex(p=>p[0]===scope)]
+      const el=section.querySelector('textarea')
+      const value=getGoal(section).text || ''
+      if(el.value!==value) el.value=value
+      fitText(el)
+      refresh(section)
+    })
+    summary()
+  }
+  host.oninput=e=>{
+    const el=e.target, section=el.closest('section')
+    if(el.tagName==='TEXTAREA') fitText(el)
+    if(el.dataset.field) {
+      if(!el.validity.valid) return
+      const results={...getGoal(section).results}
+      const id=el.closest('[data-id]').dataset.id
+      results[id]={...results[id],[el.dataset.field]:el.value}
+      saveGoal(section,{results})
+    } else {
+      const status=el.value.trim()?MinishCore.goalStatus(getGoal(section)):0
+      saveGoal(section,{text:el.value,status,done:isComplete(status)})
+    }
+  }
+  const editor=document.createElement('dialog')
+  editor.className='okr-editor'
+  editor.setAttribute('aria-labelledby','editorLabel')
+  editor.innerHTML='<header><h2 id="editorLabel"></h2><button>완료</button></header><div></div><textarea aria-labelledby="editorLabel" spellcheck="false"></textarea>'
+  view.append(editor)
+  const draft=editor.querySelector('textarea')
+  let source
+  editor.querySelector('button').onclick=()=>editor.close()
+  draft.oninput=()=>{
+    source.value=draft.value
+    source.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  editor.onkeydown=e=>{
+    e.stopPropagation()
+    if(e.key==='Enter' && (e.metaKey||e.ctrlKey) && !e.isComposing)editor.close()
+  }
+  function expand(section){
+    source=section.querySelector('textarea')
+    editor.querySelector('h2').textContent=section.dataset.area+' / '+section.querySelector('label').textContent
+    const context=editor.querySelector('div')
+    context.replaceChildren()
+    for(const parent of section.parentNode.querySelectorAll('section')){
+      if(parent===section)break
+      const text=getGoal(parent).text
+      if(!text?.trim())continue
+      const p=document.createElement('p')
+      p.textContent=parent.querySelector('label').textContent+'   '+text
+      context.append(p)
+    }
+    draft.value=source.value
+    draft.placeholder=source.placeholder
+    editor.showModal()
+    draft.focus()
+    draft.setSelectionRange(draft.value.length,draft.value.length)
+  }
+  host.onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b) return
+    const section=b.closest('section')
+    if(b.matches('.expand-goal')) return expand(section)
+    if(b.hasAttribute('data-okr-status')){
+      const status=(Number(b.dataset.status)+1)%5
+      saveGoal(section,{status,done:isComplete(status)})
+      return
+    }
+    const results={...getGoal(section).results}
+    if(b.matches('.add-kr')){
+      results[crypto.randomUUID()]={name:'',actual:'',target:''}
+      saveGoal(section,{results})
+      section.querySelector('.results').lastElementChild.querySelector('textarea').focus()
+    }else{
+      const id=b.closest('[data-id]').dataset.id
+      if(Object.values(results[id]).some(Boolean) && !confirm('이 핵심 결과를 삭제할까요?')) return
+      delete results[id]
+      saveGoal(section,{results})
+    }
+  }
+  new ResizeObserver(()=>requestAnimationFrame(()=>host.querySelectorAll('textarea').forEach(fitText))).observe(host)
+  window.MinishGoals={areas,isComplete,monthWeekLabel,progress,render,setDate:date=>{selectedDate=date}}
 })()
