@@ -102,8 +102,17 @@
   }
   nav.onchange = e=>changePeriod(+e.target.parentNode.dataset.step,+e.target.value,false)
   document.getElementById('okrToday').onclick=()=>{selectedDate=null;render()}
+  const keyword=document.getElementById("annualKey")
+  keyword.oninput=()=>{
+    const record=data.okr[keyword.dataset.year] ||= {}
+    record.keyword=keyword.value
+    debounceSave()
+  }
   function timeline(d) {
     const year=d.getFullYear(), month=d.getMonth()
+    keyword.dataset.year=year
+    const value=data.okr[year]?.keyword || ""
+    if(keyword.value!==value) keyword.value=value
     document.getElementById('okrTitle').textContent=year+'년 연간 OKR'
     const selects=nav.querySelectorAll('select')
     selects.forEach(s=>s.replaceChildren())
