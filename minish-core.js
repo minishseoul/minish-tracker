@@ -3,7 +3,7 @@
   else root.MinishCore = factory()
 })(typeof window === 'object' ? window : this, function () {
   'use strict'
-  const AREAS = ['Work', 'Health', 'Music']
+  const AREAS = ['Work', 'Health', 'Music', 'English']
   const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i
   const stableStringify = value => JSON.stringify(value,(key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item)
   const dateKey = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`

@@ -6,8 +6,8 @@
     ['month','월간 계획','이번 달에 끝낼 일'],
     ['week','주간 실행','이번 주에 할 일']
   ]
-  const areas = ['Work', 'Music', 'Health']
-  const symbols = {Work:'✳', Music:'♫', Health:'✿'}
+  const areas = MinishCore.AREAS
+  const symbols = {Work:'✳', Music:'♫', Health:'✿', English:'Aa'}
   let selectedDate = null
 
   function monthWeekLabel(date) {

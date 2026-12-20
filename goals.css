@@ -22,10 +22,10 @@
 #okrTotals section+section progress::-webkit-progress-bar{background:#e1ebfb}
 #okrTotals section+section progress::-webkit-progress-value{background:#3773ea}
 #okrTotals small{font-size:12px}
-#okrPeriods{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+#okrPeriods{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
 #okrPeriods article{--accent:#275fc2;--tint:#eff5ff;background:white;border:1px solid #dae5f4;border-radius:18px;overflow:hidden;box-shadow:0 5px 16px #183d7308;padding-bottom:14px}
-#okrPeriods article:nth-child(2){--accent:#7350ae;--tint:#f5f1fe}
-#okrPeriods article:nth-child(3){--accent:#197562;--tint:#eaf8f4}
+#okrPeriods article.goal-area-music{--accent:#7350ae;--tint:#f5f1fe}
+#okrPeriods article.goal-area-health{--accent:#197562;--tint:#eaf8f4}
 #okrPeriods h2{font-size:19px;margin:0;padding:13px 16px;color:var(--accent);background:var(--tint)}
 #okrPeriods section{position:relative;margin:0 13px 0 25px;padding:12px 0 6px 16px}
 #okrPeriods section:before{content:'';position:absolute;left:0;top:0;bottom:0;border-left:2px solid #dce5f1}
@@ -83,7 +83,7 @@
  #okrNav{grid-template-columns:1.25fr 1fr 1fr}
  #okrNav button{width:22px;padding:0}
 }
-@container(min-width:931px){
+@container(min-width:1160px){
  #okrPeriods{grid-template-rows:repeat(5,auto);row-gap:0;align-items:stretch}
  #okrPeriods article{display:grid;grid-row:span 5;grid-template-rows:subgrid}
 }
@@ -91,3 +91,6 @@
 .annual-key input{font:inherit;font-size:16px;width:155px;min-width:0;border:none;background:transparent;color:#132f57;height:40px}
 .annual-key input::placeholder{font-weight:400;font-size:14px;color:#546889}
 @container(max-width:1150px){.annual-key{order:2;width:100%}.annual-key input{flex:1}#okrNav{order:3;width:100%;justify-content:space-between}}
+#okrPeriods article.goal-area-english{--accent:#99501b;--tint:#fff4e7}
+.goal-area-english .goal-area-symbol{background:#ffe7ca;color:#99501b;font-size:15px}
+@container(min-width:660px) and (max-width:1159px){#okrPeriods{grid-template-columns:repeat(2,minmax(0,1fr))}}
