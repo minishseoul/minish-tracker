@@ -187,6 +187,9 @@
     })
     summary()
   }
+  host.addEventListener("focusout", event => {
+    if (event.target.matches("textarea")) fitText(event.target)
+  })
   host.oninput=e=>{
     const el=e.target, section=el.closest('section')
     if(el.tagName==='TEXTAREA') fitText(el)
