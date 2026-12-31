@@ -144,6 +144,7 @@
     }
   }
   function summary() {
+    refreshMap()
     const date=selectedDate || new Date()
     Array.from(host.querySelectorAll('.period-meter')).forEach((panel,i)=>{
       const key=MinishCore.periodKey(periods[i][0],date)
@@ -202,7 +203,8 @@
     timeline(d)
     const labels=dateLabels(d)
     const captions=[d.getFullYear()+'년',Math.ceil((d.getMonth()+1)/3)+'분기',(d.getMonth()+1)+'월',labels.week[0].split('년 ')[1]]
-    Array.from(host.children).forEach((card,i)=>{
+    Array.from(host.children).forEach(card=>{
+      const i=periods.findIndex(([scope])=>scope===card.dataset.period)
       card.querySelector('.period-date').textContent=captions[i]
       if(i>=2)card.querySelector('.period-range').textContent=labels[periods[i][0]][1]
     })
@@ -246,6 +248,7 @@
   const draft=editor.querySelector('textarea')
   let source
   editor.querySelector('button').onclick=()=>editor.close()
+  editor.onclose=()=>{if(!host.hidden)return;refreshMap()}
   draft.oninput=()=>{
     source.value=draft.value
     source.dispatchEvent(new Event('input',{bubbles:true}))
@@ -259,13 +262,20 @@
     editor.querySelector('h2').textContent=section.dataset.area+' / '+section.dataset.caption
     const context=editor.querySelector('div')
     context.replaceChildren()
-    for(const parent of host.querySelectorAll('section[data-area="'+section.dataset.area+'"]')){
+    for(const {section:parent} of slots.filter(n=>areas[n.area]===section.dataset.area)){
       if(parent===section)break
       const text=getGoal(parent).text
       if(!text?.trim())continue
       const p=document.createElement('p')
       p.textContent=parent.dataset.caption+'   '+text
       context.append(p)
+    }
+    const current=slots.find(n=>n.section===section)
+    for(const n of adjacent(current)){
+      if(n.area===current.area&&n.level<current.level)continue
+      const line=document.createElement('p')
+      line.textContent=n.title+'   '+n.text
+      context.append(line)
     }
     draft.value=source.value
     draft.placeholder=source.placeholder
@@ -296,5 +306,415 @@
     }
   }
   new ResizeObserver(()=>requestAnimationFrame(()=>host.querySelectorAll('textarea').forEach(fitText))).observe(host)
+  const atlas=document.createElement('div')
+  atlas.className='atlas'
+  const fullMap=document.createElement('dialog')
+  fullMap.className='full-map'
+  fullMap.setAttribute('aria-label','목표 연결 지도')
+  fullMap.oncancel=e=>{e.preventDefault();atlas.querySelector('[data-act=wide]').click()}
+  document.body.append(fullMap)
+  host.before(atlas)
+  atlas.innerHTML=`
+    <div class="map-tools">
+      <div class="map-tabs"><button data-mode="map" aria-pressed="true">연결 지도</button><button data-mode="sheet" aria-pressed="false">목표 시트</button></div>
+      <button data-act="wide" aria-label="지도 크게 보기" title="크게 보기">⛶</button><input type="search" aria-label="현재 기간 목표 검색" placeholder="목표 검색">
+      <button data-act="back" disabled>← 이전</button><button data-act="fit">전체 보기</button>
+    </div>
+    <div class="map-layout">
+      <div class="sky">
+        <button class="empty-map" data-act="new">＋ 첫 목표 작성</button><div class="space"><svg aria-hidden="true"></svg></div>
+        <div class="map-zoom"><button data-act="new">＋ 목표</button><button data-act="minus" aria-label="축소">−</button><button data-act="plus" aria-label="확대">＋</button></div>
+        <div class="map-key"><span>직접 연결</span><button data-act="suggest" aria-pressed="true" title="같은 분야 점선 표시 전환">같은 분야</button></div>
+      </div>
+      <aside class="inspector"></aside>
+    </div>`
+  const sky=atlas.querySelector('.sky'),space=sky.querySelector('.space'),svg=space.firstElementChild
+  const inspector=atlas.querySelector('aside'),search=atlas.querySelector('input')
+  const colors=['#255cd3','#078369','#8052cc','#b45b16']
+  const slots=Array.from(host.querySelectorAll('section')).map((section,i)=>{
+    const area=i%4,level=Math.floor(i/4)
+    const el=document.createElement('button')
+    el.className='star'
+    el.style.setProperty('--tone',colors[area])
+    el.dataset.node=i
+    el.innerHTML='<i></i><small></small><span></span>'
+    space.append(el)
+    return {section,area,level,el,i}
+  })
+  let suggest=true
+  let active,local=false,linking=false,scale=1,panX=0,panY=0,history=[],periodId='',edges=[]
+  // Sheet reading order is independent of period keys and graph levels.
+  const jumps=document.createElement('nav')
+  jumps.className='sheet-jumps'
+  jumps.setAttribute('aria-label','목표 시트 바로가기')
+  const sheets=Array.from(host.children)
+  for(const i of [0,2,1,3]){
+    const card=sheets[i]
+    host.append(card)
+    const b=document.createElement('button')
+    b.textContent=names[i]
+    b.onclick=()=>{
+      card.scrollIntoView({block:'start'})
+      const heading=card.querySelector('h2')
+      heading.tabIndex=-1
+      heading.focus({preventScroll:true})
+    }
+    jumps.append(b)
+  }
+  atlas.querySelector('.map-tools').append(jumps)
+  const positions=new Map()
+  const positionKey='minish.map.positions.v1'
+  try{
+    for(const [id,pt] of JSON.parse(localStorage.getItem(positionKey)||'[]')){
+      if(Number.isFinite(pt.x)&&Number.isFinite(pt.y))positions.set(id,pt)
+    }
+  }catch{}
+  function persistPositions(){
+    try{localStorage.setItem(positionKey,JSON.stringify([...positions].slice(-512)))}catch{}
+  }
+  const snapshot=()=>({active,local,scale,panX,panY})
+  const remember=()=>{history.push(snapshot());if(history.length>30)history.shift()}
+  function resetCamera(){
+    scale=1;panX=panY=0;local=false;linking=false
+    search.value=''
+  }
+  function center(n){
+    panX=sky.clientWidth/2-n.x*scale
+    panY=sky.clientHeight/2-n.y*scale
+  }
+  function relation(a,b){
+    const [parent,child]=a.level<b.level?[a,b]:[b,a]
+    return {parent,child,choice:getGoal(child.section).connections?.[parent.id]}
+  }
+  function refreshMap(){
+    if(!host.firstElementChild.querySelector('section').dataset.key)return
+    const key=slots.map(n=>n.section.dataset.key).join('/')
+    if(key!==periodId){
+      periodId=key;active=null;history=[];resetCamera()
+    }
+    for(const n of slots){
+      n.id=n.section.dataset.key+':'+areas[n.area]
+      n.text=getGoal(n.section).text?.trim()||''
+      n.title=areas[n.area]+' / '+names[n.level]
+      n.el.querySelector('small').textContent=n.title
+      n.el.querySelector('span').textContent=n.text||'＋ 작성'
+      n.el.title=n.title+'  '+n.text
+      n.el.classList.toggle('vacant',!n.text)
+      n.el.classList.toggle('complete',isComplete(MinishCore.goalStatus(getGoal(n.section))))
+    }
+    if(!active||(!active.text&&!editor.open))active=slots.find(n=>n.text&&n.level===3)||slots.find(n=>n.text)||slots[0]
+    edges=[]
+    for(const child of slots.filter(n=>n.text)){
+      const parents=slots.filter(n=>n.text&&n.level<child.level)
+      const nearest=parents.filter(n=>n.area===child.area).at(-1)
+      for(const parent of parents){
+        const edge=relation(parent,child)
+        if(edge.choice===true || (suggest&&edge.choice!==false&&parent===nearest))edges.push(edge)
+      }
+    }
+    layout()
+    details()
+  }
+  const visibleNodes=()=>slots.filter(n=>n.text&&(!local||n===active||adjacent(active).includes(n)))
+  function layout(){
+    const w=sky.clientWidth,h=sky.clientHeight
+    if(!w||!h)return
+    const nodes=visibleNodes()
+    sky.classList.toggle('empty',!nodes.length)
+    const cols=Math.max(2,Math.ceil(nodes.length/Math.max(1,Math.floor((h-70)/65))))
+    const size=Math.min(202,(w-12)/cols-10)
+    space.style.setProperty('--node-width',size+'px')
+    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi))
+    const links=edges.filter(e=>nodes.includes(e.parent)&&nodes.includes(e.child))
+    for(const n of nodes){
+      const angle=n.i*2.4+.7
+      n.x=w/2+Math.cos(angle)*w*.36
+      n.y=h*.44+Math.sin(angle)*h*.32
+      if(local&&n===active){n.x=w/2;n.y=h*.44}
+    }
+    // Deterministic spring layout. Relax label bounds after the links settle.
+    for(let step=0;step<150;step++){
+      if(step<100){
+        for(const n of nodes){
+          n.x+=(w/2-n.x)*.012
+          n.y+=(h*.44-n.y)*.012
+        }
+        for(const {parent:a,child:b} of links){
+          const dx=b.x-a.x,dy=b.y-a.y
+          const pull=.09*(1-Math.min(w*.32,185)/Math.max(1,Math.hypot(dx,dy)))
+          a.x+=dx*pull;a.y+=dy*pull;b.x-=dx*pull;b.y-=dy*pull
+        }
+      }
+      for(const a of nodes){
+        for(const b of nodes){
+          if(a.i>=b.i)continue
+          const dx=b.x-a.x,dy=b.y-a.y
+          const d2=dx*dx+dy*dy+10
+          const force=step<100?Math.min(.3,470/d2):0
+          a.x-=dx*force;b.x+=dx*force;a.y-=dy*force;b.y+=dy*force
+          const x=size+5-Math.abs(dx),y=65-Math.abs(dy)
+          if(x>0&&y>0){
+            if(x<y*2){const shift=Math.sign(dx||1)*x*.51;a.x-=shift;b.x+=shift}
+            else{const shift=Math.sign(dy||1)*y*.51;a.y-=shift;b.y+=shift}
+          }
+        }
+        a.x=clamp(a.x,size/2+4,w-size/2-4)
+        a.y=clamp(a.y,28,h-115)
+      }
+    }
+    // Dense screens use a staggered fallback rather than obscuring a label.
+    if(nodes.some(a=>nodes.some(b=>a!==b&&Math.abs(a.x-b.x)<size&&Math.abs(a.y-b.y)<58))){
+      const rows=Math.ceil(nodes.length/cols)
+      nodes.sort((a,b)=>a.y-b.y).forEach((n,i)=>{
+        n.x=w*((i%cols)+.5)/cols
+        n.y=23+(Math.floor(i/cols)+.5)*(h-130)/rows
+      })
+    }
+    for(const n of nodes){
+      const saved=positions.get(n.id)
+      if(saved&&!local){n.x=clamp(saved.x*w,size/2,w-size/2);n.y=clamp(saved.y*h,26,h-110)}
+    }
+    paint()
+  }
+  function adjacent(n){
+    return edges.filter(e=>e.parent===n||e.child===n).map(e=>e.parent===n?e.child:e.parent)
+  }
+  function paint(){
+    space.style.transform='translate('+panX+'px,'+panY+'px) scale('+scale+')'
+    sky.style.backgroundPosition=panX+'px '+panY+'px'
+    const nearby=adjacent(active)
+    const q=search.value.toLowerCase().trim()
+    for(const n of slots){
+      const match=(n.title+' '+n.text).toLowerCase().includes(q)
+      const visible=!local||active===n||nearby.includes(n)||linking
+      n.el.hidden=!visible||!n.text
+      n.el.style.left=n.x+'px';n.el.style.top=n.y+'px'
+      n.el.classList.toggle('picked',n===active)
+      n.el.classList.toggle('related',nearby.includes(n))
+      n.el.classList.toggle('muted',!match||(linking&&n!==active&&(!n.text||n.level===active.level)))
+      n.el.setAttribute('aria-pressed',String(n===active))
+    }
+    svg.replaceChildren()
+    for(const {parent:a,child:b,choice} of edges){
+      if(a.el.hidden||b.el.hidden)continue
+      const line=document.createElementNS('http://www.w3.org/2000/svg','path')
+      const x=(a.x+b.x)/2,y=(a.y+b.y)/2
+      const horizontal=Math.abs(a.x-b.x)>Math.abs(a.y-b.y)
+      const bend=horizontal?[x,a.y-34,x,b.y-34]:[a.x-36,y,b.x-36,y]
+      line.setAttribute('d','M '+a.x+' '+a.y+' C '+bend.join(' ')+' '+b.x+' '+b.y)
+      const lit=a===active||b===active
+      line.setAttribute('stroke',lit?colors[active.area]:'#96aaca')
+      line.setAttribute('stroke-width',lit?'2.6':'1.6')
+      line.dataset.nodes=' '+a.i+' '+b.i+' '
+      if(!choice)line.setAttribute('stroke-dasharray','5 5')
+      svg.append(line)
+    }
+  }
+  function details(){
+    atlas.querySelector('[data-act=back]').disabled=!history.length
+    const n=active
+    const goal=getGoal(n.section)
+    inspector.style.setProperty('--tone',colors[n.area])
+    inspector.innerHTML='<div class="map-caption"></div><h3></h3><div class="node-actions"><button data-act="edit"></button><button data-act="focus"></button><button data-act="link"></button></div><div class="neighbors"></div>'
+    inspector.querySelector('.map-caption').textContent=areas[n.area]+' / '+n.section.dataset.caption
+    inspector.querySelector('h3').textContent=n.text||n.section.querySelector('textarea').placeholder
+    inspector.querySelector('[data-act=edit]').textContent=n.text?'편집':'작성'
+    inspector.querySelector('[data-act=focus]').textContent=local?'전체 보기':'집중 보기'
+    const link=inspector.querySelector('[data-act=link]')
+    link.textContent=linking?'연결 종료':'연결 관리'
+    link.disabled=!n.text
+    const list=inspector.lastElementChild
+    const title=text=>{const p=document.createElement('p');p.textContent=text;list.append(p)}
+    function item(other,prefix,action){
+      const b=document.createElement('button')
+      b.dataset[action]=other.i
+      const small=document.createElement('small')
+      small.textContent=prefix+'  '+other.title
+      b.append(small,document.createTextNode(other.text))
+      list.append(b)
+    }
+    const q=search.value.trim().toLowerCase()
+    if(q){
+      const matches=slots.filter(o=>o.text&&(o.title+' '+o.text).toLowerCase().includes(q))
+      title('검색 결과 '+matches.length)
+      matches.forEach(o=>item(o,'','go'))
+    }else if(linking){
+      title('다른 기간의 목표를 눌러 연결하거나 해제하세요.')
+      for(const o of slots.filter(o=>o.level!==n.level&&o.text)){
+        const {choice}=relation(n,o)
+        item(o,choice?'연결 해제':adjacent(n).includes(o)?'연결 확정':'＋ 연결','toggle')
+        if(!choice&&adjacent(n).includes(o))item(o,'추천 숨기기','hide')
+      }
+      if(list.childElementCount===1)title('다른 기간에 목표를 먼저 작성하세요.')
+    }else{
+      for(const r of Object.values(goal.results||{}))if(r.name)title(r.name+'   '+(r.actual||0)+' / '+(r.target||'미설정'))
+      const neighbors=adjacent(n)
+      for(const o of neighbors)item(o,(o.level<n.level?'상위':'하위')+(relation(n,o).choice?'':' 추천'),'go')
+      if(!neighbors.length)title(n.text?'연결된 목표가 없습니다.':'목표를 작성하면 여기에 연결이 표시됩니다.')
+    }
+    if(n.text&&!q&&!linking){
+      const status=document.createElement('button')
+      status.dataset.act='status'
+      status.textContent='상태 / '+STATUS[MinishCore.goalStatus(goal)].label
+      inspector.querySelector('.node-actions').append(status)
+    }
+    const sheet=document.createElement('button')
+    sheet.dataset.act='sheet'
+    sheet.textContent='시트에서 열기 ↗'
+    inspector.append(sheet)
+  }
+  function mode(sheet){
+    host.hidden=!sheet
+    atlas.classList.toggle('sheet-mode',sheet)
+    for(const b of atlas.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String((b.dataset.mode==='sheet')===sheet))
+    if(sheet)host.querySelectorAll('textarea').forEach(fitText)
+    else refreshMap()
+  }
+  function toggle(o,hide=false){
+    if(!o.text||!active.text||o.level===active.level)return
+    const {child,parent,choice}=relation(active,o)
+    saveGoal(child.section,{connections:{...getGoal(child.section).connections,[parent.id]:!hide&&!choice}})
+  }
+  function selectNode(n,move){
+    if(linking){toggle(n);return}
+    if(!n.text)return
+    remember()
+    search.value=''
+    active=n
+    layout();if(move&&!local)center(n)
+    inspector.scrollTop=0
+    if(!atlas.classList.contains("immersive")&&inspector.getBoundingClientRect().top>innerHeight-200)inspector.scrollIntoView({block:"center"})
+    paint();details()
+  }
+  function zoom(f,x=sky.clientWidth/2,y=sky.clientHeight/2){
+    const next=Math.max(.65,Math.min(2.5,scale*f))
+    panX=x-(x-panX)*next/scale;panY=y-(y-panY)*next/scale
+    scale=next;paint()
+  }
+  atlas.onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    const d=b.dataset
+    if(d.mode){
+      if(atlas.classList.contains('immersive'))atlas.querySelector('[data-act=wide]').click()
+      return mode(d.mode==='sheet')
+    }
+    if(d.node!=null)return selectNode(slots[d.node],false)
+    if(d.go!=null)return selectNode(slots[d.go],true)
+    if(d.toggle!=null||d.hide!=null)return toggle(slots[d.toggle??d.hide],d.hide!=null)
+    switch(d.act){
+      case 'suggest':
+        suggest=!suggest
+        b.setAttribute('aria-pressed',String(suggest))
+        refreshMap()
+        return
+      case 'wide':{
+        const on=atlas.classList.toggle('immersive')
+        if(on){fullMap.append(atlas);fullMap.showModal()}
+        else{fullMap.close();host.before(atlas)}
+        b.textContent=on?'닫기':'⛶'
+        b.setAttribute('aria-label',on?'크게 보기 닫기':'지도 크게 보기')
+        b.title=b.getAttribute('aria-label')
+        resetPosition();break
+      }
+      case 'new':{
+        const picker=document.createElement('dialog')
+        picker.className='goal-picker'
+        picker.innerHTML='<header>목표 추가<button>닫기</button></header>'
+        picker.querySelector('button').onclick=()=>picker.close()
+        for(const [i,label] of names.entries()){
+          const row=document.createElement('div')
+          row.textContent=label
+          for(const n of slots.filter(n=>n.level===i)){
+            const btn=document.createElement('button')
+            btn.textContent=areas[n.area]
+            btn.disabled=!!n.text
+            btn.onclick=()=>{picker.close();active=n;resetCamera();expand(n.section)}
+            row.append(btn)
+          }
+          picker.append(row)
+        }
+        picker.onclose=()=>picker.remove()
+        atlas.append(picker)
+        picker.showModal()
+        return
+      }
+      case 'status':active.section.querySelector('[data-okr-status]').click();return
+      case 'edit':return expand(active.section)
+      case 'sheet':if(atlas.classList.contains('immersive'))atlas.querySelector('[data-act=wide]').click();mode(true);active.section.scrollIntoView({block:'center'});active.section.querySelector('textarea').focus({preventScroll:true});return
+      case 'plus':return zoom(1.2)
+      case 'minus':return zoom(1/1.2)
+      case 'back':
+        if(history.length)({active,local,scale,panX,panY}=history.pop())
+        linking=false;search.value='';break
+      case 'fit':remember();resetCamera();slots.forEach(n=>positions.delete(n.id));persistPositions();layout();break
+      case 'focus':
+        remember()
+        if(local)resetCamera()
+        else{local=true;linking=false;resetPosition()}
+        break
+      case 'link':linking=!linking;local=false;resetPosition();break
+    }
+    layout();details()
+  }
+  function resetPosition(){scale=1;panX=panY=0}
+  search.oninput=()=>{linking=false;local=false;resetPosition();layout();details()}
+  search.onkeydown=e=>{if(e.key==='Enter')inspector.querySelector('[data-go]')?.click()}
+  let drag
+  for(const n of slots){
+    n.el.onpointerenter=e=>{
+      if(drag||e.pointerType!=='mouse'||linking)return
+      const near=adjacent(n)
+      for(const other of slots)other.el.classList.toggle('ghost',other!==n&&!near.includes(other))
+      for(const path of svg.children)path.style.opacity=path.dataset.nodes.includes(' '+n.i+' ')?'1':'.13'
+    }
+    n.el.onpointerleave=()=>{
+      for(const other of slots)other.el.classList.remove('ghost')
+      for(const path of svg.children)path.style.opacity=''
+    }
+  }
+  sky.onpointerdown=e=>{
+    suppress=false
+    if(e.button!==0||e.target.closest('.map-zoom,.empty-map,.map-key'))return
+    const b=e.target.closest('.star'),n=b?slots[b.dataset.node]:null
+    drag={id:e.pointerId,n,x:e.clientX,y:e.clientY,x0:n?n.x:panX,y0:n?n.y:panY}
+    ;(b||sky).setPointerCapture(e.pointerId)
+  }
+  sky.onpointermove=e=>{
+    if(!drag||e.pointerId!==drag.id)return
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    if(!drag.moved&&Math.hypot(dx,dy)<5)return
+    if(!drag.moved&&!drag.n)remember()
+    drag.moved=true
+    if(drag.n){
+      const n=drag.n
+      n.x=drag.x0+dx/scale;n.y=drag.y0+dy/scale
+      positions.set(n.id,{x:n.x/sky.clientWidth,y:n.y/sky.clientHeight})
+    }else{panX=drag.x0+dx;panY=drag.y0+dy}
+    paint()
+  }
+  sky.onpointerup=sky.onpointercancel=e=>{
+    suppress=!!drag?.moved
+    if(drag?.moved&&drag.n)persistPositions()
+    if(drag?.moved)details()
+    drag=null
+  }
+  sky.addEventListener('click',e=>{
+    if(suppress){e.stopPropagation();suppress=false}
+  },true)
+  let suppress=false
+
+  sky.addEventListener('wheel',e=>{
+    if(!e.ctrlKey&&!e.metaKey)return
+    e.preventDefault()
+    const r=sky.getBoundingClientRect()
+    zoom(Math.exp(-e.deltaY*.008),e.clientX-r.left,e.clientY-r.top)
+  },{passive:false})
+  new ResizeObserver(()=>{if(active)layout()}).observe(sky)
+  host.hidden=true
+  host.addEventListener('focusin',e=>{
+    const row=e.target.closest('section')
+    if(row)active=slots.find(n=>n.section===row)
+  })
   window.MinishGoals={areas,isComplete,monthWeekLabel,progress,render,setDate:date=>{selectedDate=date}}
 })()
