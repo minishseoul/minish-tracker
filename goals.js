@@ -121,6 +121,7 @@
   document.getElementById('okrToday').onclick=()=>{selectedDate=null;render()}
   const keyword=document.getElementById("annualKey")
   keyword.oninput=()=>{
+    keyword.previousElementSibling.textContent=keyword.value||keyword.placeholder
     const record=data.okr[keyword.dataset.year] ||= {}
     record.keyword=keyword.value
     debounceSave()
@@ -130,6 +131,7 @@
     keyword.dataset.year=year
     const value=data.okr[year]?.keyword || ""
     if(keyword.value!==value) keyword.value=value
+    keyword.previousElementSibling.textContent=value||keyword.placeholder
     document.getElementById('okrTitle').textContent=year+'년 연간 OKR'
     const selects=nav.querySelectorAll('select')
     selects.forEach(s=>s.replaceChildren())
@@ -349,9 +351,8 @@
   jumps.className='sheet-jumps'
   jumps.setAttribute('aria-label','목표 시트 바로가기')
   const sheets=Array.from(host.children)
-  for(const i of [0,2,1,3]){
+  for(const i of sheets.keys()){
     const card=sheets[i]
-    host.append(card)
     const b=document.createElement('button')
     b.textContent=names[i]
     b.onclick=()=>{
