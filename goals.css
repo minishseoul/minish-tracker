@@ -299,3 +299,9 @@
  .sheet-jumps button{flex:1}
  .period-sheet{scroll-margin-top:124px}
 }
+.atlas [data-act=ai]{background:linear-gradient(115deg,#4530a4,#3659c5);color:white;font-weight:650;padding:0 13px}
+.atlas .map-tools [data-act=ai]:not(:disabled):hover{background:#37248e;color:white}
+.ai-notice{color:#564293;font-size:13px;line-height:1.5;margin:0 0 10px}
+.ai-notice:empty,.sheet-mode .ai-notice,.map-key button[hidden]{display:none}
+.map-key.has-ai:after{content:'━ AI 연결';color:#7535d5;font-weight:650}
+@container(max-width:590px){.atlas [data-act=ai]{padding:0 9px}.map-tools input{order:4;flex:1;min-width:95px}.atlas [data-act=back],.atlas [data-act=fit]{order:5}.map-tools{row-gap:6px}}

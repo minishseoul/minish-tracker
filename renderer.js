@@ -249,10 +249,6 @@ function renderReview() {
 
   document.getElementById('reviewWeekTitle').textContent = `${MinishGoals.monthWeekLabel(dates[0])} 대시보드`
   document.getElementById('reviewWeekRange').textContent = formatWeekRange(dates)
-  const weeklyReview=data.weeklyAIReviews?.[getViewedWeekKey()]
-  document.getElementById('weeklyAiTitle').textContent=`${String(dates[6].getMonth()+1).padStart(2,'0')}/${String(dates[6].getDate()).padStart(2,'0')}(${DAY_KO[dates[6].getDay()]}), 이번 주의 회고`
-  document.getElementById('weeklyAiText').textContent=weeklyReview?.text||'아직 생성된 회고가 없어요.'
-  document.getElementById('weeklyAiMeta').textContent=weeklyReview?.text?'체커보드, 웰니스, 가계부 기록을 바탕으로 작성':'일요일 오후 10시에 PC에서 생성'
   renderGoalDashboard(dates[3])
   document.getElementById('dashboardRoutineMetric').textContent=total?`${pct}%`:'-'
   document.getElementById('dashboardRoutineMetricDetail').textContent=total?`${done} / ${total} 완료`:'이번 주 루틴 없음'

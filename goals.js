@@ -317,10 +317,11 @@
   atlas.innerHTML=`
     <div class="map-tools">
       <div class="map-tabs"><button data-mode="map" aria-pressed="true">연결 지도</button><button data-mode="sheet" aria-pressed="false">목표 시트</button></div>
+      <button data-act="ai" title="현재 목표와 핵심 결과를 Mac의 Codex로 분석합니다. Astra Light 사용량이 차감됩니다.">✧ AI 매핑</button>
       <button data-act="wide" aria-label="지도 크게 보기" title="크게 보기">⛶</button><input type="search" aria-label="현재 기간 목표 검색" placeholder="목표 검색">
       <button data-act="back" disabled>← 이전</button><button data-act="fit">전체 보기</button>
     </div>
-    <div class="map-layout">
+    <div class="ai-notice" role="status"></div><div class="map-layout">
       <div class="sky">
         <button class="empty-map" data-act="new">＋ 첫 목표 작성</button><div class="space"><svg aria-hidden="true"></svg></div>
         <div class="map-zoom"><button data-act="new">＋ 목표</button><button data-act="minus" aria-label="축소">−</button><button data-act="plus" aria-label="확대">＋</button></div>
@@ -382,8 +383,104 @@
     panX=sky.clientWidth/2-n.x*scale
     panY=sky.clientHeight/2-n.y*scale
   }
+  const aiButton=atlas.querySelector('[data-act=ai]')
+  const notice=atlas.querySelector('.ai-notice')
+  let working=false
+  const currentDate=()=>MinishCore.dateKey(selectedDate||new Date())
+  const mapKey=date=>date.slice(0,7)+'_'+MinishCore.weekKey(new Date(date+'T12:00:00'))
+  function rowsFor(date){
+    const day=new Date(date+'T12:00:00')
+    return slots.flatMap(n=>{
+      const key=MinishCore.periodKey(periods[n.level][0],day)
+      const goal=data.okr[key]?.areas?.[areas[n.area]]
+      if(!goal?.text?.trim())return []
+      const results=Object.values(goal.results||{}).filter(r=>r.name?.trim()).map(({name,actual,target})=>({name,actual,target}))
+      return [{id:n.i,period:key,area:areas[n.area],text:goal.text.trim(),results}]
+    })
+  }
+  // Change detector for goal text and metrics. Never save a second copy of goal text.
+  function revision(rows){
+    let a=17,b=31
+    for(const c of JSON.stringify(rows)){
+      a=Math.imul(31,a)+c.codePointAt(0)|0
+      b=Math.imul(137,b)+c.codePointAt(0)|0
+    }
+    return a+':'+b
+  }
+  function pending(job){
+    return job&&['waiting','running'].includes(job.state)&&Date.now()-job.time<180000
+  }
+  function aiState(){
+    const date=currentDate(),key=mapKey(date),job=data.okrAiJob
+    const rows=rowsFor(date),result=data.okrAiMaps?.[key]
+    const fresh=result?.revision===revision(rows)
+    aiButton.disabled=!!pending(job)||working||rows.length<2
+    aiButton.textContent=pending(job)?(job.state==='running'?'분석 중…':'Mac 대기 중…'):'✧ AI 매핑'
+    let msg=rows.length<2?'목표를 두 개 이상 작성하면 분석할 수 있어요.':''
+    if(result)msg=fresh?'Astra Light / AI 연결 '+result.links.filter(e=>relation(slots[e.a],slots[e.b]).choice==null).length+'개':'목표가 바뀌었어요. AI 매핑을 다시 실행하세요.'
+    if(job?.key===key){
+      if(pending(job))msg=job.state==='running'?'Astra Light가 목표와 핵심 결과를 분석하고 있어요.':'Mac에서 앱을 열어 두세요. 3분 안에 연결되면 분석합니다.'
+      else if(job.state==='error')msg=job.error
+      else if(job.state!=='done')msg='요청 시간이 지났어요. 다시 실행하세요.'
+    }
+    if(!window.api?.mapGoals&&!msg)msg='Mac 앱을 열어 두면 로그인된 Codex로 분석합니다.'
+    notice.textContent=msg
+    return fresh?result.links:null
+  }
+  function requestMap(){
+    if(working||pending(data.okrAiJob))return
+    const date=currentDate(),rows=rowsFor(date)
+    if(rows.length<2)return
+    data.okrAiJob={id:crypto.randomUUID(),date,key:mapKey(date),revision:revision(rows),time:Date.now(),state:'waiting'}
+    aiState()
+    save()
+    processMap()
+  }
+  async function processMap(){
+    const job=data.okrAiJob
+    if(working||!window.api?.mapGoals||job?.state!=='waiting'||!pending(job)||
+      !MinishCore.validDate(job.date)||job.key!==mapKey(job.date)||job.time>Date.now()+30000)return
+    const rows=rowsFor(job.date)
+    working=true
+    try{
+      if(rows.length<2||revision(rows)!==job.revision)throw Error('목표가 변경됐어요. 동기화 후 다시 실행하세요.')
+      data.okrAiJob={...job,state:'running',time:Date.now()}
+      if(activeView==='goals')aiState()
+      save()
+      const response=await window.api.mapGoals(rows)
+      if(data.okrAiJob?.id!==job.id)return
+      if(response?.error)throw Error(response.error)
+      if(revision(rowsFor(job.date))!==job.revision)throw Error('분석 중 목표가 변경됐어요. 다시 실행하세요.')
+      const ids=new Set(rows.map(r=>r.id)),seen=new Set(),links=[]
+      for(const {a,b,reason} of response.links){
+        const pair=[a,b].sort((x,y)=>x-y).join(':')
+        if(a===b||!ids.has(a)||!ids.has(b)||seen.has(pair)||typeof reason!=='string'||!reason.trim())continue
+        seen.add(pair)
+        links.push({a,b,reason:reason.trim().slice(0,200)})
+        if(links.length===16)break
+      }
+      if(response.links.length&&!links.length)throw Error('분석 결과를 확인하지 못했어요.')
+      data.okrAiMaps??={}
+      data.okrAiMaps[job.key]={revision:job.revision,links}
+      data.okrAiJob={...job,state:'done'}
+      if(mapKey(currentDate())===job.key&&links.length){
+        active=slots[links[0].a];resetCamera()
+      }
+    }catch(err){
+      if(data.okrAiJob?.id===job.id)data.okrAiJob={...job,state:'error',error:err.message.slice(0,140)}
+    }finally{
+      working=false
+      save()
+      if(activeView==='goals')refreshMap()
+    }
+  }
+  window.addEventListener('minish-data-replaced',()=>setTimeout(processMap,0))
+  setInterval(()=>{
+    if(window.api?.mapGoals)processMap()
+    if(activeView==='goals'&&data.okrAiJob)aiState()
+  },4000)
   function relation(a,b){
-    const [parent,child]=a.level<b.level?[a,b]:[b,a]
+    const [parent,child]=a.i<b.i?[a,b]:[b,a]
     return {parent,child,choice:getGoal(child.section).connections?.[parent.id]}
   }
   function refreshMap(){
@@ -403,15 +500,22 @@
       n.el.classList.toggle('complete',isComplete(MinishCore.goalStatus(getGoal(n.section))))
     }
     if(!active||(!active.text&&!editor.open))active=slots.find(n=>n.text&&n.level===3)||slots.find(n=>n.text)||slots[0]
+    const inferred=aiState()
     edges=[]
     for(const child of slots.filter(n=>n.text)){
       const parents=slots.filter(n=>n.text&&n.level<child.level)
       const nearest=parents.filter(n=>n.area===child.area).at(-1)
-      for(const parent of parents){
+      for(const parent of slots.filter(n=>n.text&&n.i<child.i)){
         const edge=relation(parent,child)
-        if(edge.choice===true || (suggest&&edge.choice!==false&&parent===nearest))edges.push(edge)
+        const match=inferred?.find(l=>(l.a===parent.i&&l.b===child.i)||(l.a===child.i&&l.b===parent.i))
+        if(edge.choice===true)edges.push(edge)
+        else if(edge.choice!==false&&match)edges.push({...edge,reason:match.reason})
+        else if(edge.choice!==false&&!inferred&&suggest&&parent===nearest)edges.push(edge)
       }
     }
+    const keyButton=atlas.querySelector('[data-act=suggest]')
+    keyButton.hidden=!!inferred
+    atlas.querySelector('.map-key').classList.toggle('has-ai',!!inferred)
     layout()
     details()
   }
@@ -491,11 +595,11 @@
       n.el.style.left=n.x+'px';n.el.style.top=n.y+'px'
       n.el.classList.toggle('picked',n===active)
       n.el.classList.toggle('related',nearby.includes(n))
-      n.el.classList.toggle('muted',!match||(linking&&n!==active&&(!n.text||n.level===active.level)))
+      n.el.classList.toggle('muted',!match||(linking&&n!==active&&(!n.text||n===active)))
       n.el.setAttribute('aria-pressed',String(n===active))
     }
     svg.replaceChildren()
-    for(const {parent:a,child:b,choice} of edges){
+    for(const {parent:a,child:b,choice,reason} of edges){
       if(a.el.hidden||b.el.hidden)continue
       const line=document.createElementNS('http://www.w3.org/2000/svg','path')
       const x=(a.x+b.x)/2,y=(a.y+b.y)/2
@@ -506,7 +610,10 @@
       line.setAttribute('stroke',lit?colors[active.area]:'#96aaca')
       line.setAttribute('stroke-width',lit?'2.6':'1.6')
       line.dataset.nodes=' '+a.i+' '+b.i+' '
-      if(!choice)line.setAttribute('stroke-dasharray','5 5')
+      if(reason){
+        line.setAttribute('stroke',lit?'#7535d5':'#a889db')
+        line.setAttribute('stroke-dasharray','10 3 2 3')
+      }else if(!choice)line.setAttribute('stroke-dasharray','5 5')
       svg.append(line)
     }
   }
@@ -539,17 +646,22 @@
       title('검색 결과 '+matches.length)
       matches.forEach(o=>item(o,'','go'))
     }else if(linking){
-      title('다른 기간의 목표를 눌러 연결하거나 해제하세요.')
-      for(const o of slots.filter(o=>o.level!==n.level&&o.text)){
+      title('다른 목표를 눌러 연결하거나 해제하세요.')
+      for(const o of slots.filter(o=>o!==n&&o.text)){
         const {choice}=relation(n,o)
         item(o,choice?'연결 해제':adjacent(n).includes(o)?'연결 확정':'＋ 연결','toggle')
         if(!choice&&adjacent(n).includes(o))item(o,'추천 숨기기','hide')
       }
-      if(list.childElementCount===1)title('다른 기간에 목표를 먼저 작성하세요.')
+      if(list.childElementCount===1)title('다른 목표를 먼저 작성하세요.')
     }else{
       for(const r of Object.values(goal.results||{}))if(r.name)title(r.name+'   '+(r.actual||0)+' / '+(r.target||'미설정'))
       const neighbors=adjacent(n)
-      for(const o of neighbors)item(o,(o.level<n.level?'상위':'하위')+(relation(n,o).choice?'':' 추천'),'go')
+      for(const o of neighbors){
+        const edge=edges.find(e=>[e.parent,e.child].includes(o)&&[e.parent,e.child].includes(n))
+        const prefix=o.level===n.level?'관련':o.level<n.level?'상위':'하위'
+        item(o,edge.reason?'AI '+prefix:prefix+(edge.choice?'':' 추천'),'go')
+        if(edge.reason)title(edge.reason)
+      }
       if(!neighbors.length)title(n.text?'연결된 목표가 없습니다.':'목표를 작성하면 여기에 연결이 표시됩니다.')
     }
     if(n.text&&!q&&!linking){
@@ -571,7 +683,7 @@
     else refreshMap()
   }
   function toggle(o,hide=false){
-    if(!o.text||!active.text||o.level===active.level)return
+    if(!o.text||!active.text||o===active)return
     const {child,parent,choice}=relation(active,o)
     saveGoal(child.section,{connections:{...getGoal(child.section).connections,[parent.id]:!hide&&!choice}})
   }
@@ -603,6 +715,7 @@
     if(d.go!=null)return selectNode(slots[d.go],true)
     if(d.toggle!=null||d.hide!=null)return toggle(slots[d.toggle??d.hide],d.hide!=null)
     switch(d.act){
+      case 'ai':requestMap();return
       case 'suggest':
         suggest=!suggest
         b.setAttribute('aria-pressed',String(suggest))
