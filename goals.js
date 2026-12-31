@@ -68,15 +68,16 @@
   const nav = document.getElementById('okrNav')
   const names=['연간','분기','월간','주간']
   const average = values => values.reduce((a,b)=>a+b,0) / (values.length || 1)
+  const krRatio = result => Number(result.actual) / Number(result.target)
   function score(goal) {
     const results = Object.values(goal?.results || {}).filter(r=>r.name.trim() && Number(r.target)>0)
-    if (results.length) return {measured:true, value:average(results.map(r=>Math.min(1,Number(r.actual)/Number(r.target))))}
+    if (results.length) return {measured:true, value:average(results.map(krRatio))}
     if (goal?.text?.trim()) return {measured:false,value:Number(isComplete(MinishCore.goalStatus(goal)))}
     return null
   }
   function progress(key) {
     const scores = areas.map(area=>score(data.okr[key]?.areas?.[area])).filter(Boolean)
-    return {total:scores.length,done:scores.filter(s=>s.value===1).length,
+    return {total:scores.length,done:scores.filter(s=>s.value>=1).length,
       measured:scores.some(s=>s.measured),percent:Math.round(100*average(scores.map(s=>s.value)))}
   }
 
@@ -152,7 +153,10 @@
       const key=MinishCore.periodKey(periods[i][0],date)
       const {total,percent,measured}=progress(key)
       panel.querySelector('strong').textContent=total?percent+'%':'미입력'
-      panel.querySelector('progress').value=percent
+      const bar=panel.querySelector('progress')
+      bar.max=Math.max(100,percent)
+      bar.value=percent
+      bar.setAttribute('aria-valuetext',total?percent+'%':'미입력')
       panel.title=measured?'영역별 평균 (핵심 결과가 없으면 달성 또는 양호 기준)':'작성한 목표 중 달성 또는 양호 비율'
     })
   }
@@ -197,7 +201,7 @@
         if(el.value!==String(value)) el.value=value
         if(el.tagName==='TEXTAREA') fitText(el)
       })
-      row.querySelector('strong').textContent=result.target>0 && result.name.trim()?Math.min(100,Math.round(100*result.actual/result.target))+'%':''
+      row.querySelector('strong').textContent=result.target>0 && result.name.trim()?Math.round(100*krRatio(result))+'%':''
     })
   }
   function render() {
@@ -655,7 +659,7 @@
       }
       if(list.childElementCount===1)title('다른 목표를 먼저 작성하세요.')
     }else{
-      for(const r of Object.values(goal.results||{}))if(r.name)title(r.name+'   '+(r.actual||0)+' / '+(r.target||'미설정'))
+      for(const r of Object.values(goal.results||{}))if(r.name)title(r.name+'   '+(r.actual||0)+' / '+(r.target||'미설정')+(r.target>0?' ('+Math.round(100*krRatio(r))+'%)':''))
       const neighbors=adjacent(n)
       for(const o of neighbors){
         const edge=edges.find(e=>[e.parent,e.child].includes(o)&&[e.parent,e.child].includes(n))
